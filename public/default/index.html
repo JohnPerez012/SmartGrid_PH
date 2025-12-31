@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SmartGrid PH</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../shared/styles.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .material-icons, .material-symbols-outlined { font-size: inherit; vertical-align: middle; }
+        .icon-sm { font-size: 18px; }
+        .icon-md { font-size: 24px; }
+        .icon-lg { font-size: 32px; }
+        .icon-xl { font-size: 48px; }
+        
+        /* Skeleton Loading Animation */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+        .skeleton-text { height: 20px; width: 60px; display: inline-block; }
+        .skeleton-text-lg { height: 28px; width: 80px; display: inline-block; }
+        .skeleton-chart { height: 200px; width: 100%; border-radius: 8px; }
+        .skeleton-card { height: 80px; width: 100%; border-radius: 12px; margin-bottom: 8px; }
+        .skeleton-line { height: 14px; width: 100%; margin-bottom: 8px; }
+        .skeleton-line:last-child { width: 70%; }
+        
+        body { background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 50%, #0a0a1a 100%); min-height: 100vh; }
+        .main-content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+        
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding: 16px 0; }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-title { font-size: 28px; font-weight: 700; color: #fff; }
+        .header-subtitle { color: rgba(255,255,255,0.6); font-size: 14px; }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        
+        /* Notification Button */
+        .notification-btn {
+            width: 44px; height: 44px; border-radius: 50%; border: none;
+            background: rgba(79,172,254,0.15); cursor: pointer; position: relative;
+            display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;
+        }
+        .notification-btn:hover { background: rgba(79,172,254,0.25); }
+        .notification-btn .material-icons { color: #4facfe; font-size: 24px; }
+        .notification-badge {
+            position: absolute; top: -4px; right: -4px; background: #ef4444;
+            color: #fff; font-size: 11px; font-weight: 600; min-width: 18px;
+            height: 18px; border-radius: 9px; display: flex; align-items: center;
+            justify-content: center; padding: 0 4px;
+        }
+        
+        /* User Avatar */
+        .user-avatar-btn {
+            width: 48px; height: 48px; border-radius: 50%; overflow: hidden;
+            cursor: pointer; border: 2px solid rgba(79, 172, 254, 0.5);
+            transition: all 0.3s ease; background: rgba(79, 172, 254, 0.2);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .user-avatar-btn:hover { border-color: #4facfe; transform: scale(1.05); }
+        .user-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+        .user-avatar-btn .material-icons { color: #4facfe; font-size: 24px; }
+</style>
+</head>
+<body>
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div>
+                    <div class="header-title"><span class="material-icons icon-lg" style="color:#4facfe">bolt</span> SmartGrid PH</div>
+                    <div class="header-subtitle">Welcome back, <span id="userName">User</span></div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn" id="notificationBtn" onclick="toggleNotifications()">
+                    <span class="material-icons">notifications</span>
+                    <span class="notification-badge" id="notifBadge" style="display:none">0</span>
+                </button>
+                <div class="user-avatar-btn" id="userAvatarBtn" onclick="toggleUserMenu()">
+                    <span class="material-icons">person</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Menu Dropdown -->
+        <div class="user-menu" id="userMenu">
+            <div class="user-menu-header">
+                <img id="menuAvatar" src="" alt="Avatar" style="width:50px;height:50px;border-radius:50%;border:2px solid #4facfe">
+                <div>
+                    <div id="menuName" style="font-weight:600;color:#fff">User</div>
+                    <div style="color:#4facfe;font-size:12px">Consumer</div>
+                </div>
+            </div>
+            <div class="user-menu-divider"></div>
+            <div class="user-menu-item" onclick="openProfileModal()">
+                <span class="material-icons">account_circle</span>
+                <span>My Profile</span>
+            </div>
+            <div class="user-menu-item" onclick="logout()">
+                <span class="material-icons" style="color:#ef4444">logout</span>
+                <span style="color:#ef4444">Sign Out</span>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card" id="consumedCard">
+                <div class="stat-icon" style="background:rgba(79,172,254,0.2)"><span class="material-icons" style="color:#4facfe">bolt</span></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="energyConsumed"><span class="skeleton skeleton-text"></span></div>
+                    <div class="stat-label">kWh Consumed</div>
+                </div>
+                <div class="stat-tooltip" id="consumedTooltip"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(251,191,36,0.2)"><span class="material-icons" style="color:#fbbf24">payments</span></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="currentBill"><span class="skeleton skeleton-text"></span></div>
+                    <div class="stat-label">Current Bill</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(52,211,153,0.2)"><span class="material-icons" style="color:#34d399">check_circle</span></div>
+                <div class="stat-info">
+                    <div class="stat-value">Active</div>
+                    <div class="stat-label">Grid Status</div>
+                </div>
+            </div>
+            <div class="stat-card clickable" onclick="requestReading()">
+                <div class="stat-icon" style="background:rgba(167,139,250,0.2)"><span class="material-icons" style="color:#a78bfa">speed</span></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="readingStatus"><span class="skeleton skeleton-text"></span></div>
+                    <div class="stat-label" id="readingLabel">Meter Reading</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+                <span class="material-icons">dashboard</span> Dashboard
+            </button>
+            <button class="tab-btn" data-tab="consumption" onclick="switchTab('consumption')">
+                <span class="material-icons">bar_chart</span> Consumption
+            </button>
+            <button class="tab-btn" data-tab="billing" onclick="switchTab('billing')">
+                <span class="material-icons">receipt</span> Billing
+            </button>
+            <button class="tab-btn" data-tab="announcements" onclick="switchTab('announcements')">
+                <span class="material-icons">campaign</span> Announcements
+            </button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="tab-dashboard">
+            <div class="dashboard-grid">
+                <!-- Quick Stats -->
+                <div class="card quick-stats-card">
+                    <h3><span class="material-icons">lightbulb</span> Quick Overview</h3>
+                    <div class="quick-stats-grid">
+                        <div class="quick-stat">
+                            <span class="material-icons" style="color:#4facfe">bolt</span>
+                            <div>
+                                <div class="quick-stat-value" id="currentRate"><span class="skeleton skeleton-text"></span></div>
+                                <div class="quick-stat-label">Rate per kWh</div>
+                            </div>
+                        </div>
+                        <div class="quick-stat">
+                            <span class="material-icons" style="color:#fbbf24">event</span>
+                            <div>
+                                <div class="quick-stat-value" id="billingDay"><span class="skeleton skeleton-text"></span></div>
+                                <div class="quick-stat-label">Billing Day</div>
+                            </div>
+                        </div>
+                        <div class="quick-stat">
+                            <span class="material-icons" style="color:#34d399">show_chart</span>
+                            <div>
+                                <div class="quick-stat-value" id="avgConsumption"><span class="skeleton skeleton-text"></span></div>
+                                <div class="quick-stat-label">Avg Consumption</div>
+                            </div>
+                        </div>
+                        <div class="quick-stat">
+                            <span class="material-icons" style="color:#a78bfa">format_list_numbered</span>
+                            <div>
+                                <div class="quick-stat-value" id="totalReadings"><span class="skeleton skeleton-text"></span></div>
+                                <div class="quick-stat-label">Total Readings</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Consumption Chart -->
+                <div class="card chart-card">
+                    <h3><span class="material-icons">show_chart</span> Recent Consumption</h3>
+                    <div class="chart-container" id="recentChartContainer">
+                        <div class="skeleton skeleton-chart"></div>
+                    </div>
+                </div>
+
+                <!-- Recent Announcements -->
+                <div class="card announcements-preview">
+                    <div class="card-header-row">
+                        <h3><span class="material-icons">campaign</span> Recent Announcements</h3>
+                        <button class="text-btn" onclick="switchTab('announcements')">View All</button>
+                    </div>
+                    <div id="recentAnnouncements">
+                        <div class="skeleton skeleton-card"></div>
+                        <div class="skeleton skeleton-card"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Consumption Tab -->
+        <div class="tab-content" id="tab-consumption">
+            <div class="section-header">
+                <h2><span class="material-icons">bar_chart</span> Consumption History</h2>
+                <select id="consumptionPeriod" class="filter-select" onchange="updateConsumptionChart()">
+                    <option value="6">Last 6 readings</option>
+                    <option value="12" selected>Last 12 readings</option>
+                    <option value="all">All readings</option>
+                </select>
+            </div>
+            
+            <div class="card chart-card-large">
+                <div class="chart-container-large" id="consumptionChartContainer">
+                    <div class="skeleton skeleton-chart"></div>
+                </div>
+                <div class="chart-stats">
+                    <div class="chart-stat">
+                        <span class="chart-stat-label">Total Consumed</span>
+                        <span class="chart-stat-value" id="totalConsumed"><span class="skeleton skeleton-text"></span></span>
+                    </div>
+                    <div class="chart-stat">
+                        <span class="chart-stat-label">Average</span>
+                        <span class="chart-stat-value" id="avgConsumptionStat"><span class="skeleton skeleton-text"></span></span>
+                    </div>
+                    <div class="chart-stat">
+                        <span class="chart-stat-label">Highest</span>
+                        <span class="chart-stat-value high" id="highestConsumption"><span class="skeleton skeleton-text"></span></span>
+                    </div>
+                    <div class="chart-stat">
+                        <span class="chart-stat-label">Total Cost</span>
+                        <span class="chart-stat-value cost" id="totalCost"><span class="skeleton skeleton-text"></span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span class="material-icons">history</span> Reading History</h3>
+                <div class="readings-list" id="readingsList">
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Tab -->
+        <div class="tab-content" id="tab-billing">
+            <div class="section-header">
+                <h2><span class="material-icons">receipt</span> Billing Information</h2>
+            </div>
+            
+            <div class="billing-cards-grid">
+                <div class="billing-card rate">
+                    <div class="billing-card-icon"><span class="material-icons icon-xl">bolt</span></div>
+                    <div class="billing-card-label">Current Rate</div>
+                    <div class="billing-card-value">₱<span id="billingRate"><span class="skeleton skeleton-text"></span></span></div>
+                    <div class="billing-card-suffix">per kWh</div>
+                </div>
+                <div class="billing-card day">
+                    <div class="billing-card-icon"><span class="material-icons icon-xl">event</span></div>
+                    <div class="billing-card-label">Billing Day</div>
+                    <div class="billing-card-value"><span id="billingDayCard"><span class="skeleton skeleton-text"></span></span></div>
+                    <div class="billing-card-suffix">of every month</div>
+                </div>
+            </div>
+
+            <div class="card chart-card-large">
+                <div class="card-header-row">
+                    <h3><span class="material-icons">trending_up</span> Rate History</h3>
+                    <select id="ratePeriod" class="filter-select" onchange="updateRateChart()">
+                        <option value="6">Last 6 months</option>
+                        <option value="12" selected>Last 12 months</option>
+                        <option value="24">Last 2 years</option>
+                    </select>
+                </div>
+                <div class="chart-container-large" id="rateChartContainer">
+                    <div class="skeleton skeleton-chart"></div>
+                </div>
+                <div class="chart-stats rate-stats">
+                    <div class="chart-stat">
+                        <span class="chart-stat-label">Lowest</span>
+                        <span class="chart-stat-value low" id="rateStatLow"><span class="skeleton skeleton-text"></span></span>
+                    </div>
+                    <div class="chart-stat">
+                        <span class="chart-stat-label">Highest</span>
+                        <span class="chart-stat-value high" id="rateStatHigh"><span class="skeleton skeleton-text"></span></span>
+                    </div>
+                    <div class="chart-stat">
+                        <span class="chart-stat-label">Average</span>
+                        <span class="chart-stat-value avg" id="rateStatAvg"><span class="skeleton skeleton-text"></span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Announcements Tab -->
+        <div class="tab-content" id="tab-announcements">
+            <div class="section-header">
+                <h2><span class="material-icons">campaign</span> Announcements</h2>
+            </div>
+            <div class="announcements-list" id="announcementsList">
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div class="notifications-panel" id="notificationsPanel">
+        <div class="panel-header">
+            <h3><span class="material-icons">notifications</span> Notifications</h3>
+            <div style="display:flex;gap:12px;align-items:center">
+                <button class="text-btn" onclick="markAllNotificationsRead()">Mark all read</button>
+                <button class="icon-btn" onclick="toggleNotifications()"><span class="material-icons">close</span></button>
+            </div>
+        </div>
+        <div class="notifications-list" id="notificationsList">
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+        </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content" style="max-width:500px">
+            <div class="modal-header">
+                <h3>My Profile</h3>
+                <button class="icon-btn" onclick="closeProfileModal()"><span class="material-icons">close</span></button>
+            </div>
+            <div class="profile-modal-body">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar-wrapper">
+                        <img id="profileAvatar" src="" alt="Avatar">
+                        <label class="avatar-edit-btn" for="avatarInput">
+                            <span class="material-icons">photo_camera</span>
+                        </label>
+                        <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarChange(event)">
+                    </div>
+                </div>
+                <div class="profile-info-grid">
+                    <div class="profile-info-item">
+                        <span class="material-icons">person</span>
+                        <div>
+                            <label>Full Name</label>
+                            <span id="profileName">-</span>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="material-icons">phone</span>
+                        <div>
+                            <label>Phone</label>
+                            <span id="profilePhone">-</span>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="material-icons">email</span>
+                        <div>
+                            <label>Email</label>
+                            <span id="profileEmail">-</span>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="material-icons">location_on</span>
+                        <div>
+                            <label>Location</label>
+                            <span id="profileLocation">-</span>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="material-icons">verified</span>
+                        <div>
+                            <label>Face Verified</label>
+                            <span id="profileVerified">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Important Notification Modal -->
+    <div class="modal" id="importantModal">
+        <div class="modal-content important-modal">
+            <div class="important-header">
+                <span class="material-icons icon-xl" style="color:#ef4444">error</span>
+                <h2>Important Notice</h2>
+                <p>This requires your attention</p>
+            </div>
+            <div class="important-body">
+                <h3 id="importantTitle"></h3>
+                <p id="importantMessage"></p>
+                <div class="important-meta" id="importantMeta"></div>
+            </div>
+            <div class="important-footer">
+                <button class="btn btn-danger" onclick="acknowledgeImportant()">I Understand</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reading Request Modal -->
+    <div class="modal" id="readingModal">
+        <div class="modal-content" style="max-width:400px">
+            <div class="modal-header">
+                <h3><span class="material-icons">speed</span> Request Meter Reading</h3>
+                <button class="icon-btn" onclick="closeReadingModal()"><span class="material-icons">close</span></button>
+            </div>
+            <div class="reading-modal-body">
+                <p>A lineman will be assigned to read your meter. You will be notified once the reading is complete.</p>
+                <div class="reading-info">
+                    <div class="reading-info-item">
+                        <span class="material-icons">location_on</span>
+                        <span id="readingAddress">Your registered address</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeReadingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitReadingRequest()">
+                    <span class="material-icons icon-sm">send</span> Submit Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcements Modal (shows on login) -->
+    <div class="modal" id="announcementsModal">
+        <div class="modal-content announcements-modal">
+            <div class="announcements-modal-header">
+                <div class="announcements-modal-icon">
+                    <span class="material-icons">campaign</span>
+                </div>
+                <h2>Announcements</h2>
+                <p>Stay updated with the latest news</p>
+            </div>
+            <div class="announcements-modal-body" id="announcementsModalBody">
+                <!-- Announcements will be rendered here -->
+            </div>
+            <div class="announcements-modal-footer">
+                <div class="announcements-modal-count">
+                    <span id="announcementModalCount">0</span> announcement(s)
+                </div>
+                <button class="btn btn-primary" onclick="closeAnnouncementsModal()">
+                    <span class="material-icons icon-sm">check</span> Got it
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <style>
+        /* User Menu */
+        .user-menu {
+            position: fixed; top: 80px; right: 24px; background: rgba(15,15,35,0.98);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+            padding: 16px; min-width: 240px; z-index: 1000; display: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .user-menu.active { display: block; }
+        .user-menu-header { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+        .user-menu-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 8px 0; }
+        .user-menu-item {
+            padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;
+            border-radius: 8px; transition: background 0.2s; color: rgba(255,255,255,0.8);
+        }
+        .user-menu-item:hover { background: rgba(79,172,254,0.1); }
+        .user-menu-item .material-icons { font-size: 20px; color: #4facfe; }
+        
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 16px;
+            position: relative;
+        }
+        .stat-card.clickable { cursor: pointer; transition: all 0.3s; }
+        .stat-card.clickable:hover { border-color: rgba(167,139,250,0.4); transform: translateY(-2px); }
+        .stat-icon { width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .stat-icon .material-icons { font-size: 28px; }
+        .stat-value { font-size: 24px; font-weight: 700; color: #fff; }
+        .stat-label { font-size: 13px; color: rgba(255,255,255,0.5); }
+        
+        /* Stat Card Tooltip */
+        .stat-tooltip {
+            position: absolute; top: 100%; left: 50%; transform: translateX(-50%) translateY(-10px);
+            background: rgba(15,15,35,0.98); border: 1px solid rgba(79,172,254,0.3);
+            border-radius: 12px; padding: 12px 16px; min-width: 220px;
+            opacity: 0; visibility: hidden; transition: all 0.3s ease;
+            z-index: 100; pointer-events: none; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            margin-top: 8px;
+        }
+        .stat-tooltip::before {
+            content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+            border: 8px solid transparent; border-bottom-color: rgba(79,172,254,0.3);
+        }
+        .stat-card:hover .stat-tooltip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+        .stat-tooltip-title { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 8px; }
+        .stat-tooltip-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .stat-tooltip-row:last-child { margin-bottom: 0; }
+        .stat-tooltip-label { font-size: 12px; color: rgba(255,255,255,0.6); }
+        .stat-tooltip-value { font-size: 13px; font-weight: 600; color: #fff; }
+        .stat-tooltip-value.highlight { color: #4facfe; }
+        .stat-tooltip-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 8px 0; }
+        
+        /* Tab Navigation */
+        .tab-nav { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px; }
+        .tab-btn {
+            padding: 12px 20px; border: none; background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.6); border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; font-size: 14px; transition: all 0.3s;
+        }
+        .tab-btn:hover { background: rgba(79,172,254,0.1); color: #4facfe; }
+        .tab-btn.active { background: rgba(79,172,254,0.2); color: #4facfe; }
+        .tab-btn .material-icons { font-size: 20px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Section Header */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-header h2 { font-size: 20px; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .filter-select {
+            padding: 8px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px; color: #fff; font-size: 13px; cursor: pointer;
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; }
+        .card h3 { font-size: 16px; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .card-header-row h3 { margin-bottom: 0; }
+        
+        /* Quick Stats */
+        .quick-stats-card { grid-column: span 2; }
+        .quick-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .quick-stat { display: flex; align-items: center; gap: 12px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; }
+        .quick-stat .material-icons { font-size: 32px; }
+        .quick-stat-value { font-size: 18px; font-weight: 600; color: #fff; }
+        .quick-stat-label { font-size: 12px; color: rgba(255,255,255,0.5); }
+        
+        /* Chart Cards */
+        .chart-card { min-height: 300px; }
+        .chart-container { height: 200px; }
+        .chart-card-large { margin-bottom: 20px; }
+        .chart-container-large { height: 250px; margin-bottom: 16px; }
+        .chart-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .chart-stats.rate-stats { grid-template-columns: repeat(3, 1fr); }
+        .chart-stat { text-align: center; }
+        .chart-stat-label { display: block; font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; margin-bottom: 4px; }
+        .chart-stat-value { font-size: 16px; font-weight: 600; color: #4facfe; }
+        .chart-stat-value.low { color: #34d399; }
+        .chart-stat-value.high { color: #ef4444; }
+        .chart-stat-value.avg { color: #fbbf24; }
+        .chart-stat-value.cost { color: #fbbf24; }
+
+        /* Billing Cards */
+        .billing-cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px; }
+        .billing-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 24px; text-align: center;
+        }
+        .billing-card.rate { border-color: rgba(251,191,36,0.3); }
+        .billing-card.day { border-color: rgba(79,172,254,0.3); }
+        .billing-card-icon { margin-bottom: 12px; }
+        .billing-card-icon .material-icons { color: rgba(255,255,255,0.6); }
+        .billing-card.rate .billing-card-icon .material-icons { color: #fbbf24; }
+        .billing-card.day .billing-card-icon .material-icons { color: #4facfe; }
+        .billing-card-label { font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 8px; }
+        .billing-card-value { font-size: 36px; font-weight: 700; }
+        .billing-card.rate .billing-card-value { color: #fbbf24; }
+        .billing-card.day .billing-card-value { color: #4facfe; }
+        .billing-card-suffix { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+        
+        /* Announcements */
+        .announcements-list { display: flex; flex-direction: column; gap: 12px; }
+        .announcements-preview { max-height: 300px; overflow-y: auto; }
+        .announcement-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 16px; border-left: 4px solid #4facfe;
+        }
+        .announcement-card.warning { border-left-color: #fbbf24; }
+        .announcement-card.danger { border-left-color: #ef4444; }
+        .announcement-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .announcement-title { font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .announcement-time { font-size: 12px; color: rgba(255,255,255,0.4); }
+        .announcement-message { color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+        
+        /* Readings List */
+        .readings-list { max-height: 400px; overflow-y: auto; }
+        .reading-item {
+            display: flex; align-items: center; gap: 16px; padding: 16px;
+            background: rgba(255,255,255,0.02); border-radius: 12px; margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .reading-item-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(79,172,254,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .reading-item-icon .material-icons { color: #4facfe; font-size: 24px; }
+        .reading-item-main { flex: 1; min-width: 0; }
+        .reading-item-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .reading-item-consumed { font-size: 18px; font-weight: 700; color: #4facfe; }
+        .reading-item-date { font-size: 12px; color: rgba(255,255,255,0.4); }
+        .reading-item-details { display: flex; gap: 16px; flex-wrap: wrap; }
+        .reading-item-detail { font-size: 12px; color: rgba(255,255,255,0.5); }
+        .reading-item-detail span { color: rgba(255,255,255,0.8); font-weight: 500; }
+        .reading-item-cost { font-size: 16px; font-weight: 600; color: #fbbf24; text-align: right; flex-shrink: 0; }
+        .reading-item-cost-label { font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+        
+        /* Notifications Panel */
+        .notifications-panel {
+            position: fixed; top: 0; right: -400px; width: 400px; height: 100vh;
+            background: rgba(15,15,35,0.98); border-left: 1px solid rgba(255,255,255,0.1);
+            z-index: 1001; transition: right 0.3s ease; display: flex; flex-direction: column;
+        }
+        .notifications-panel.active { right: 0; }
+        .panel-header {
+            padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .panel-header h3 { color: #fff; display: flex; align-items: center; gap: 8px; margin: 0; }
+        .notifications-list { flex: 1; overflow-y: auto; padding: 12px; }
+        .notification-item {
+            padding: 14px; border-radius: 10px; margin-bottom: 8px; cursor: pointer;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s;
+        }
+        .notification-item:hover { background: rgba(255,255,255,0.05); }
+        .notification-item.unread { background: rgba(79,172,254,0.05); border-left: 3px solid #4facfe; }
+        .notification-item.important { border-left-color: #ef4444; }
+        .notification-item.pending-deletion { opacity: 0.7; border-left-color: #f97316; background: rgba(249,115,22,0.05); }
+        .notification-deletion-notice {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 11px; color: #f97316; margin-bottom: 8px;
+            padding: 6px 10px; background: rgba(249,115,22,0.1);
+            border-radius: 6px; border: 1px solid rgba(249,115,22,0.2);
+        }
+        .notification-deletion-notice .material-icons { font-size: 14px; }
+        .notification-title { font-weight: 500; color: #fff; margin-bottom: 4px; font-size: 14px; }
+        .notification-message { color: rgba(255,255,255,0.6); font-size: 13px; margin-bottom: 6px; white-space: pre-wrap; word-wrap: break-word; }
+        .notification-time { color: rgba(255,255,255,0.4); font-size: 11px; }
+        .edited-tag { font-size: 11px; color: #4facfe; font-weight: 400; margin-left: 6px; }
+
+        /* Modals */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 2000; display: none;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #0f0f23; border-radius: 20px; width: 100%; max-width: 500px;
+            border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+        }
+        .modal-header {
+            padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h3 { color: #fff; margin: 0; display: flex; align-items: center; gap: 8px; }
+        .modal-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 12px; justify-content: flex-end; }
+        
+        /* Profile Modal */
+        .profile-modal-body { padding: 24px; }
+        .profile-avatar-section { text-align: center; margin-bottom: 24px; }
+        .profile-avatar-wrapper { position: relative; display: inline-block; }
+        .profile-avatar-wrapper img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #4facfe; object-fit: cover; }
+        .avatar-edit-btn {
+            position: absolute; bottom: 0; right: 0; width: 32px; height: 32px;
+            background: #4facfe; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; transition: all 0.2s;
+        }
+        .avatar-edit-btn:hover { transform: scale(1.1); }
+        .avatar-edit-btn .material-icons { font-size: 18px; color: #000; }
+        .profile-info-grid { display: flex; flex-direction: column; gap: 16px; }
+        .profile-info-item {
+            display: flex; align-items: center; gap: 16px; padding: 14px;
+            background: rgba(255,255,255,0.03); border-radius: 12px;
+        }
+        .profile-info-item .material-icons { color: #4facfe; font-size: 24px; }
+        .profile-info-item label { font-size: 12px; color: rgba(255,255,255,0.5); display: block; }
+        .profile-info-item span:not(.material-icons) { color: #fff; font-size: 14px; }
+        
+        /* Important Modal */
+        .important-modal { border: 2px solid rgba(239,68,68,0.5); max-width: 450px; max-height: 90vh; display: flex; flex-direction: column; }
+        .important-header {
+            padding: 24px; text-align: center; background: rgba(239,68,68,0.1);
+            border-bottom: 1px solid rgba(239,68,68,0.3); flex-shrink: 0;
+        }
+        .important-header h2 { color: #fff; margin: 12px 0 4px; }
+        .important-header p { color: rgba(255,255,255,0.6); margin: 0; }
+        .important-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .important-body h3 { color: #fff; margin: 0 0 12px; }
+        .important-body p { color: rgba(255,255,255,0.8); line-height: 1.6; margin: 0 0 16px; white-space: pre-wrap; word-wrap: break-word; }
+        .important-meta { font-size: 12px; color: rgba(255,255,255,0.4); }
+        .important-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; }
+        .important-footer .btn { width: 100%; }
+        
+        /* Reading Modal */
+        .reading-modal-body { padding: 24px; }
+        .reading-modal-body p { color: rgba(255,255,255,0.7); margin-bottom: 16px; line-height: 1.6; }
+        .reading-info { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 16px; }
+        .reading-info-item { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.8); }
+        .reading-info-item .material-icons { color: #4facfe; }
+        
+        /* Announcements Modal */
+        .announcements-modal { max-width: 500px; border: none; overflow: hidden; }
+        .announcements-modal-header {
+            padding: 32px; text-align: center;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            position: relative; overflow: hidden;
+        }
+        .announcements-modal-header::before {
+            content: ''; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: pulse-bg 3s ease-in-out infinite;
+        }
+        @keyframes pulse-bg {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .announcements-modal-icon {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: rgba(255,255,255,0.2); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; position: relative;
+            animation: bounce-icon 2s ease-in-out infinite;
+        }
+        @keyframes bounce-icon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .announcements-modal-icon .material-icons { font-size: 40px; color: #fff; }
+        .announcements-modal-header h2 { color: #fff; margin: 0 0 4px; font-size: 24px; position: relative; }
+        .announcements-modal-header p { color: rgba(255,255,255,0.9); margin: 0; font-size: 14px; position: relative; }
+        .announcements-modal-body {
+            padding: 20px; max-height: 350px; overflow-y: auto;
+            background: #0f0f23;
+        }
+        .announcement-modal-item {
+            padding: 16px; border-radius: 12px; margin-bottom: 12px;
+            border-left: 4px solid #4facfe; background: rgba(255,255,255,0.03);
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .announcement-modal-item:last-child { margin-bottom: 0; }
+        .announcement-modal-item:hover { background: rgba(255,255,255,0.05); transform: translateX(4px); }
+        .announcement-modal-item.info { border-left-color: #4facfe; }
+        .announcement-modal-item.warning { border-left-color: #fbbf24; background: rgba(251,191,36,0.05); }
+        .announcement-modal-item.danger { border-left-color: #ef4444; background: rgba(239,68,68,0.05); }
+        .announcement-modal-item.danger::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, rgba(239,68,68,0.1) 0%, transparent 100%);
+            animation: danger-pulse 2s ease-in-out infinite;
+        }
+        @keyframes danger-pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        .announcement-modal-item-header {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 8px; position: relative;
+        }
+        .announcement-modal-item-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .announcement-modal-item.info .announcement-modal-item-icon { background: rgba(79,172,254,0.2); }
+        .announcement-modal-item.info .announcement-modal-item-icon .material-icons { color: #4facfe; }
+        .announcement-modal-item.warning .announcement-modal-item-icon { background: rgba(251,191,36,0.2); }
+        .announcement-modal-item.warning .announcement-modal-item-icon .material-icons { color: #fbbf24; }
+        .announcement-modal-item.danger .announcement-modal-item-icon { background: rgba(239,68,68,0.2); }
+        .announcement-modal-item.danger .announcement-modal-item-icon .material-icons { color: #ef4444; }
+        .announcement-modal-item-title { font-weight: 600; color: #fff; flex: 1; font-size: 15px; }
+        .announcement-modal-item-time { font-size: 11px; color: rgba(255,255,255,0.4); }
+        .announcement-modal-item-message { color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; position: relative; white-space: pre-wrap; word-wrap: break-word; }
+        .announcements-modal-footer {
+            padding: 16px 20px; background: rgba(255,255,255,0.02);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .announcements-modal-count { font-size: 13px; color: rgba(255,255,255,0.5); }
+        .announcements-modal-count span { color: #4facfe; font-weight: 600; }
+        .announcements-modal-empty {
+            text-align: center; padding: 40px 20px; color: rgba(255,255,255,0.4);
+        }
+        .announcements-modal-empty .material-icons { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+        .announcements-modal-empty p { margin: 0; }
+        
+        /* Buttons */
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 10px; font-size: 14px;
+            font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+            gap: 8px; transition: all 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, #4facfe, #00f2fe); color: #000; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(79,172,254,0.3); }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
+        .text-btn { background: none; border: none; color: #4facfe; cursor: pointer; font-size: 13px; }
+        .text-btn:hover { text-decoration: underline; }
+        .icon-btn { background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; padding: 4px; }
+        .icon-btn:hover { color: #fff; }
+        
+        /* Empty States */
+        .empty-state { text-align: center; padding: 60px 20px; color: rgba(255,255,255,0.4); }
+        .empty-state .material-icons { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+        .empty-state p { margin: 0; }
+        .empty-state-sm { text-align: center; padding: 30px; color: rgba(255,255,255,0.4); }
+        .empty-state-sm .material-icons { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
+        .empty-state-sm p { margin: 0; font-size: 13px; }
+        
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+            padding: 14px 24px; border-radius: 10px; background: #1a1a3a;
+            color: #fff; font-size: 14px; z-index: 3000; opacity: 0;
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success { border-color: rgba(52,211,153,0.5); }
+        .toast.error { border-color: rgba(239,68,68,0.5); }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .quick-stats-card { grid-column: span 1; }
+            .quick-stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .tab-nav { flex-wrap: wrap; }
+            .notifications-panel { width: 100%; right: -100%; }
+            .billing-cards-grid { grid-template-columns: 1fr; }
+            .chart-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, getDocs, updateDoc, addDoc, collection, query, where, orderBy, onSnapshot, serverTimestamp, limit } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiaGgtNmcDjycQ4u4zwnT5qGQ-bumaGOE",
+            authDomain: "smartgrid-ph.firebaseapp.com",
+            projectId: "smartgrid-ph",
+            storageBucket: "smartgrid-ph.firebasestorage.app",
+            messagingSenderId: "886582403528",
+            appId: "1:886582403528:web:85068e95321e256963a0fd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        let currentUser = null;
+        let announcements = [];
+        let notifications = [];
+        let consumptionHistory = [];
+        let rateHistory = [];
+        let pendingReadingRequest = null;
+        let currentImportantNotif = null;
+        let recentConsumptionChart = null;
+        let consumptionHistoryChart = null;
+        let rateHistoryChart = null;
+        let currentKwhRate = 0; // Store current rate for cost calculations
+        
+        // Check auth on load - use localStorage since login is PIN-based
+        const storedUserId = localStorage.getItem('smartgrid_user_id');
+        const storedUserRole = localStorage.getItem('smartgrid_user_role');
+        
+        if (!storedUserId) {
+            window.location.href = '../index.html';
+        } else {
+            // Load user data
+            initializeUser(storedUserId);
+        }
+        
+        async function initializeUser(userId) {
+            try {
+                const userDocRef = doc(db, 'users', userId);
+                const userDocSnap = await getDoc(userDocRef);
+                if (!userDocSnap.exists()) {
+                    showToast('User not found', 'error');
+                    localStorage.removeItem('smartgrid_user_id');
+                    localStorage.removeItem('smartgrid_user_role');
+                    window.location.href = '../index.html';
+                    return;
+                }
+                
+                const userData = userDocSnap.data();
+                if (userData.role !== 'user') {
+                    // Redirect to appropriate dashboard
+                    if (userData.role === 'admin') window.location.href = '../admin/index.html';
+                    else if (userData.role === 'lineman') window.location.href = '../lineman/index.html';
+                    return;
+                }
+                
+                if (userData.disabled) {
+                    showToast('Your account has been disabled.', 'error');
+                    localStorage.removeItem('smartgrid_user_id');
+                    localStorage.removeItem('smartgrid_user_role');
+                    setTimeout(() => window.location.href = '../index.html', 1500);
+                    return;
+                }
+                
+                // Check if setup is completed
+                if (!userData.setupCompleted) {
+                    showToast('Please complete your profile setup first.', 'info');
+                    setTimeout(() => window.location.href = '../setup.html', 1000);
+                    return;
+                }
+                
+                currentUser = { uid: userId, ...userData };
+                updateUI();
+                loadData();
+            } catch (error) {
+                console.error('Auth error:', error);
+                showToast('Authentication error', 'error');
+            }
+        }
+        
+        function updateUI() {
+            const avatarUrl = currentUser.avatarUrl || `https://api.dicebear.com/7.x/personas/png?seed=${currentUser.displayName || 'user'}&size=128`;
+            
+            document.getElementById('userName').textContent = currentUser.displayName || 'User';
+            document.getElementById('menuName').textContent = currentUser.displayName || 'User';
+            document.getElementById('menuAvatar').src = avatarUrl;
+            
+            // Profile modal
+            document.getElementById('profileAvatar').src = avatarUrl;
+            document.getElementById('profileName').textContent = currentUser.displayName || '-';
+            document.getElementById('profilePhone').textContent = currentUser.phone || '-';
+            document.getElementById('profileEmail').textContent = currentUser.email || '-';
+            document.getElementById('profileLocation').textContent = currentUser.homeCity || currentUser.homeAddress || '-';
+            document.getElementById('profileVerified').textContent = currentUser.faceVerified ? 'Yes' : 'No';
+            
+            // Update avatar button
+            const avatarBtn = document.getElementById('userAvatarBtn');
+            if (currentUser.avatarUrl) {
+                avatarBtn.innerHTML = `<img src="${avatarUrl}" alt="Avatar">`;
+            }
+            
+            // Reading address
+            document.getElementById('readingAddress').textContent = currentUser.homeAddress || currentUser.homeCity || 'Your registered address';
+        }
+
+        function loadData() {
+            // Load billing info
+            loadBillingInfo();
+            
+            // Load announcements
+            const announcementsQuery = query(collection(db, 'announcements'), orderBy('createdAt', 'desc'));
+            onSnapshot(announcementsQuery, (snapshot) => {
+                announcements = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderAnnouncements();
+            });
+            
+            // Load notifications
+            const notificationsQuery = query(
+                collection(db, 'notifications'),
+                where('recipientId', '==', currentUser.uid),
+                orderBy('createdAt', 'desc')
+            );
+            onSnapshot(notificationsQuery, (snapshot) => {
+                notifications = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderNotifications();
+                checkImportantNotifications();
+            });
+            
+            // Load consumption history - query without orderBy to avoid index requirement
+            const consumptionQuery = query(
+                collection(db, 'consumptionHistory'),
+                where('userId', '==', currentUser.uid)
+            );
+            onSnapshot(consumptionQuery, (snapshot) => {
+                consumptionHistory = snapshot.docs.map(doc => {
+                    const data = doc.data();
+                    const timestamp = data.recordedAt || data.readingDate;
+                    return { 
+                        id: doc.id, 
+                        ...data,
+                        recordedAt: timestamp?.toDate?.() || new Date()
+                    };
+                }).sort((a, b) => b.recordedAt - a.recordedAt);
+                updateConsumptionStats();
+                renderReadingsList();
+                updateCharts();
+            });
+            
+            // Check for pending reading request
+            const readingQuery = query(
+                collection(db, 'readingRequests'),
+                where('userId', '==', currentUser.uid),
+                where('status', '==', 'pending')
+            );
+            onSnapshot(readingQuery, (snapshot) => {
+                pendingReadingRequest = snapshot.docs.length > 0 ? { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } : null;
+                updateReadingStatus();
+            });
+        }
+        
+        async function loadBillingInfo() {
+            try {
+                const billingDocRef = doc(db, 'settings', 'billing');
+                const billingDocSnap = await getDoc(billingDocRef);
+                if (billingDocSnap.exists()) {
+                    const billing = billingDocSnap.data();
+                    currentKwhRate = billing.kwhRate || 0;
+                    document.getElementById('currentRate').textContent = `₱${currentKwhRate.toFixed(2)}`;
+                    document.getElementById('billingDay').textContent = billing.billingDay || '--';
+                    document.getElementById('billingRate').textContent = currentKwhRate.toFixed(2);
+                    document.getElementById('billingDayCard').textContent = billing.billingDay || '--';
+                    
+                    // Recalculate costs for consumption history if rate is loaded after consumption
+                    if (consumptionHistory.length > 0) {
+                        updateConsumptionStats();
+                        renderReadingsList();
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load billing info:', error);
+            }
+            
+            // Load rate history - query without orderBy to avoid index issues
+            try {
+                const rateQuery = query(collection(db, 'rateHistory'));
+                const rateSnapshot = await getDocs(rateQuery);
+                rateHistory = rateSnapshot.docs.map(d => {
+                    const data = d.data();
+                    const timestamp = data.date || data.effectiveDate;
+                    return { 
+                        id: d.id, 
+                        ...data,
+                        date: timestamp?.toDate?.() || new Date()
+                    };
+                }).sort((a, b) => b.date - a.date);
+                updateRateChart();
+            } catch (error) {
+                console.error('Failed to load rate history:', error);
+            }
+        }
+        
+        // Helper function to get cost - uses stored cost or calculates from current rate
+        function getRecordCost(record) {
+            if (record.cost !== undefined && record.cost !== null && record.cost > 0) {
+                return record.cost;
+            }
+            // Calculate cost using the record's rate or current rate
+            const rate = record.rate || currentKwhRate;
+            return (record.consumption || 0) * rate;
+        }
+        
+        function updateConsumptionStats() {
+            if (consumptionHistory.length === 0) {
+                document.getElementById('energyConsumed').textContent = '0';
+                document.getElementById('currentBill').textContent = '₱0.00';
+                document.getElementById('avgConsumption').textContent = '0 kWh';
+                document.getElementById('totalReadings').textContent = '0';
+                document.getElementById('consumedTooltip').innerHTML = '';
+                return;
+            }
+            
+            const latest = consumptionHistory[0];
+            const total = consumptionHistory.reduce((sum, r) => sum + (r.consumption || 0), 0);
+            const avg = total / consumptionHistory.length;
+            const highest = Math.max(...consumptionHistory.map(r => r.consumption || 0));
+            const totalCost = consumptionHistory.reduce((sum, r) => sum + getRecordCost(r), 0);
+            const latestCost = getRecordCost(latest);
+            
+            document.getElementById('energyConsumed').textContent = latest.consumption?.toFixed(2) || '0';
+            document.getElementById('currentBill').textContent = `₱${latestCost.toFixed(2)}`;
+            document.getElementById('avgConsumption').textContent = `${avg.toFixed(2)} kWh`;
+            document.getElementById('totalReadings').textContent = consumptionHistory.length;
+            
+            // Stats
+            document.getElementById('totalConsumed').textContent = `${total.toFixed(2)} kWh`;
+            document.getElementById('avgConsumptionStat').textContent = `${avg.toFixed(2)} kWh`;
+            document.getElementById('highestConsumption').textContent = `${highest.toFixed(2)} kWh`;
+            document.getElementById('totalCost').textContent = `₱${totalCost.toFixed(2)}`;
+            
+            // Update tooltip for kWh Consumed card
+            const latestDate = latest.recordedAt || new Date();
+            const prevReading = latest.previousReading || 0;
+            const currReading = latest.currentReading || 0;
+            const formattedDate = latestDate.toLocaleDateString('en-US', { 
+                weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' 
+            });
+            
+            document.getElementById('consumedTooltip').innerHTML = `
+                <div class="stat-tooltip-title">Latest Reading Details</div>
+                <div class="stat-tooltip-row">
+                    <span class="stat-tooltip-label">As of</span>
+                    <span class="stat-tooltip-value">${formattedDate}</span>
+                </div>
+                <div class="stat-tooltip-divider"></div>
+                <div class="stat-tooltip-row">
+                    <span class="stat-tooltip-label">Previous Reading</span>
+                    <span class="stat-tooltip-value">${prevReading.toFixed(2)} kWh</span>
+                </div>
+                <div class="stat-tooltip-row">
+                    <span class="stat-tooltip-label">Current Reading</span>
+                    <span class="stat-tooltip-value">${currReading.toFixed(2)} kWh</span>
+                </div>
+                <div class="stat-tooltip-divider"></div>
+                <div class="stat-tooltip-row">
+                    <span class="stat-tooltip-label">Consumed</span>
+                    <span class="stat-tooltip-value highlight">${(latest.consumption || 0).toFixed(2)} kWh</span>
+                </div>
+                <div class="stat-tooltip-row">
+                    <span class="stat-tooltip-label">Cost</span>
+                    <span class="stat-tooltip-value" style="color:#fbbf24">₱${latestCost.toFixed(2)}</span>
+                </div>
+            `;
+        }
+        
+        function updateReadingStatus() {
+            const statusEl = document.getElementById('readingStatus');
+            const labelEl = document.getElementById('readingLabel');
+            
+            if (pendingReadingRequest) {
+                statusEl.textContent = 'Pending';
+                statusEl.style.color = '#fbbf24';
+                labelEl.textContent = 'Request Sent';
+            } else {
+                statusEl.textContent = 'Request';
+                statusEl.style.color = '#fff';
+                labelEl.textContent = 'Meter Reading';
+            }
+        }
+
+        let announcementsModalShown = false;
+        
+        function renderAnnouncements() {
+            // Full list
+            const container = document.getElementById('announcementsList');
+            if (announcements.length === 0) {
+                container.innerHTML = `<div class="empty-state"><span class="material-icons icon-xl">campaign</span><p>No announcements</p></div>`;
+            } else {
+                container.innerHTML = announcements.map(a => renderAnnouncementCard(a)).join('');
+            }
+            
+            // Recent preview (max 3)
+            const recentContainer = document.getElementById('recentAnnouncements');
+            if (announcements.length === 0) {
+                recentContainer.innerHTML = `<div class="empty-state-sm"><span class="material-icons">campaign</span><p>No announcements</p></div>`;
+            } else {
+                recentContainer.innerHTML = announcements.slice(0, 3).map(a => renderAnnouncementCard(a)).join('');
+            }
+            
+            // Show announcements modal on first load (login)
+            if (!announcementsModalShown && announcements.length > 0) {
+                announcementsModalShown = true;
+                showAnnouncementsModal();
+            }
+        }
+        
+        function showAnnouncementsModal() {
+            const modalBody = document.getElementById('announcementsModalBody');
+            const countEl = document.getElementById('announcementModalCount');
+            
+            countEl.textContent = announcements.length;
+            
+            if (announcements.length === 0) {
+                modalBody.innerHTML = `
+                    <div class="announcements-modal-empty">
+                        <span class="material-icons">campaign</span>
+                        <p>No announcements at this time</p>
+                    </div>
+                `;
+            } else {
+                modalBody.innerHTML = announcements.map(a => {
+                    const typeIcons = { info: 'info', warning: 'warning', danger: 'error' };
+                    const icon = typeIcons[a.type] || 'info';
+                    const createdAt = a.createdAt?.toDate ? a.createdAt.toDate() : new Date();
+                    
+                    return `
+                        <div class="announcement-modal-item ${a.type || 'info'}">
+                            <div class="announcement-modal-item-header">
+                                <div class="announcement-modal-item-icon">
+                                    <span class="material-icons">${icon}</span>
+                                </div>
+                                <div class="announcement-modal-item-title">${a.title}</div>
+                                <div class="announcement-modal-item-time">${getTimeAgo(createdAt)}</div>
+                            </div>
+                            <div class="announcement-modal-item-message">${a.message}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            document.getElementById('announcementsModal').classList.add('active');
+        }
+        
+        function closeAnnouncementsModal() {
+            document.getElementById('announcementsModal').classList.remove('active');
+        }
+        
+        function renderAnnouncementCard(a) {
+            const typeIcons = { info: 'info', warning: 'warning', danger: 'error' };
+            const icon = typeIcons[a.type] || 'info';
+            const createdAt = a.createdAt?.toDate ? a.createdAt.toDate() : new Date();
+            const isEdited = a.editedAt;
+            
+            return `
+                <div class="announcement-card ${a.type || 'info'}">
+                    <div class="announcement-header">
+                        <div class="announcement-title">
+                            <span class="material-icons icon-sm" style="color:${a.type === 'danger' ? '#ef4444' : a.type === 'warning' ? '#fbbf24' : '#4facfe'}">${icon}</span>
+                            ${a.title}
+                            ${isEdited ? '<span class="edited-tag">(edited)</span>' : ''}
+                        </div>
+                        <span class="announcement-time time-ago" data-timestamp="${createdAt.getTime()}">${getTimeAgo(createdAt)}</span>
+                    </div>
+                    <p class="announcement-message">${a.message}</p>
+                </div>
+            `;
+        }
+        
+        function renderNotifications() {
+            const container = document.getElementById('notificationsList');
+            const unreadCount = notifications.filter(n => !n.isRead && !n.pendingDeletion).length;
+            
+            // Update badge
+            const badge = document.getElementById('notifBadge');
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+            
+            if (notifications.length === 0) {
+                container.innerHTML = `<div class="empty-state"><span class="material-icons icon-xl">notifications_off</span><p>No notifications</p></div>`;
+                return;
+            }
+            
+            container.innerHTML = notifications.map(n => {
+                const createdAt = n.createdAt?.toDate ? n.createdAt.toDate() : new Date();
+                const isPendingDeletion = n.pendingDeletion;
+                const deletionDate = n.deletionDate?.toDate ? n.deletionDate.toDate() : null;
+                const daysLeft = deletionDate ? Math.max(0, Math.ceil((deletionDate - new Date()) / (1000 * 60 * 60 * 24))) : 0;
+                const isEdited = n.editedAt;
+                
+                return `
+                    <div class="notification-item ${!n.isRead ? 'unread' : ''} ${n.priority === 'important' ? 'important' : ''} ${isPendingDeletion ? 'pending-deletion' : ''}" onclick="markNotificationRead('${n.id}')">
+                        ${isPendingDeletion ? `
+                            <div class="notification-deletion-notice">
+                                <span class="material-icons icon-sm">schedule</span>
+                                This message will be deleted in ${daysLeft} day${daysLeft !== 1 ? 's' : ''} by admin
+                            </div>
+                        ` : ''}
+                        <div class="notification-title">
+                            ${n.priority === 'important' ? '<span class="material-icons icon-sm" style="color:#ef4444">error</span> ' : ''}
+                            ${n.title}
+                            ${isEdited ? '<span class="edited-tag">(edited)</span>' : ''}
+                        </div>
+                        <div class="notification-message">${n.message}</div>
+                        <div class="notification-time time-ago" data-timestamp="${createdAt.getTime()}">${getTimeAgo(createdAt)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderReadingsList() {
+            const container = document.getElementById('readingsList');
+            if (consumptionHistory.length === 0) {
+                container.innerHTML = `<div class="empty-state-sm"><span class="material-icons">speed</span><p>No readings yet. Request a reading to get started.</p></div>`;
+                return;
+            }
+            
+            container.innerHTML = consumptionHistory.slice(0, 20).map(r => {
+                const date = r.recordedAt || new Date();
+                const cost = getRecordCost(r);
+                const prevReading = r.previousReading || 0;
+                const currReading = r.currentReading || 0;
+                const consumption = r.consumption || 0;
+                
+                return `
+                    <div class="reading-item">
+                        <div class="reading-item-icon"><span class="material-icons">bolt</span></div>
+                        <div class="reading-item-main">
+                            <div class="reading-item-header">
+                                <span class="reading-item-consumed">${consumption.toFixed(2)} kWh</span>
+                                <span class="reading-item-date">${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                            </div>
+                            <div class="reading-item-details">
+                                <div class="reading-item-detail">Prev: <span>${prevReading.toFixed(2)} kWh</span></div>
+                                <div class="reading-item-detail">Current: <span>${currReading.toFixed(2)} kWh</span></div>
+                            </div>
+                        </div>
+                        <div class="reading-item-cost">
+                            <div>₱${cost.toFixed(2)}</div>
+                            <div class="reading-item-cost-label">Cost</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function checkImportantNotifications() {
+            const important = notifications.find(n => n.priority === 'important' && !n.isModalShown);
+            if (important && !currentImportantNotif) {
+                currentImportantNotif = important;
+                document.getElementById('importantTitle').textContent = important.title;
+                document.getElementById('importantMessage').textContent = important.message;
+                const createdAt = important.createdAt?.toDate ? important.createdAt.toDate() : new Date();
+                document.getElementById('importantMeta').textContent = `From: Admin • ${getTimeAgo(createdAt)}`;
+                document.getElementById('importantModal').classList.add('active');
+            }
+        }
+        
+        async function acknowledgeImportant() {
+            if (currentImportantNotif) {
+                const notifRef = doc(db, 'notifications', currentImportantNotif.id);
+                await updateDoc(notifRef, { isModalShown: true });
+                document.getElementById('importantModal').classList.remove('active');
+                currentImportantNotif = null;
+            }
+        }
+
+        // Charts
+        function updateCharts() {
+            updateRecentConsumptionChart();
+            updateConsumptionHistoryChart();
+        }
+        
+        function updateRecentConsumptionChart() {
+            const container = document.getElementById('recentChartContainer');
+            if (!container) return;
+            
+            // Create canvas if it doesn't exist (replace skeleton)
+            let ctx = document.getElementById('recentConsumptionChart');
+            if (!ctx) {
+                container.innerHTML = '<canvas id="recentConsumptionChart"></canvas>';
+                ctx = document.getElementById('recentConsumptionChart');
+            }
+            
+            const data = consumptionHistory.slice(0, 6).reverse();
+            const labels = data.map(r => {
+                const date = r.recordedAt || new Date();
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            });
+            const values = data.map(r => r.consumption || 0);
+            
+            if (recentConsumptionChart) recentConsumptionChart.destroy();
+            
+            recentConsumptionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'kWh',
+                        data: values,
+                        borderColor: '#4facfe',
+                        backgroundColor: 'rgba(79,172,254,0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)' } }
+                    }
+                }
+            });
+        }
+        
+        function updateConsumptionHistoryChart() {
+            const container = document.getElementById('consumptionChartContainer');
+            if (!container) return;
+            
+            // Create canvas if it doesn't exist (replace skeleton)
+            let ctx = document.getElementById('consumptionHistoryChart');
+            if (!ctx) {
+                container.innerHTML = '<canvas id="consumptionHistoryChart"></canvas>';
+                ctx = document.getElementById('consumptionHistoryChart');
+            }
+            
+            const period = document.getElementById('consumptionPeriod').value;
+            let data = period === 'all' ? consumptionHistory : consumptionHistory.slice(0, parseInt(period));
+            data = data.slice().reverse();
+            
+            const labels = data.map(r => {
+                const date = r.recordedAt || new Date();
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            });
+            const values = data.map(r => r.consumption || 0);
+            
+            if (consumptionHistoryChart) consumptionHistoryChart.destroy();
+            
+            consumptionHistoryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'kWh',
+                        data: values,
+                        backgroundColor: 'rgba(79,172,254,0.6)',
+                        borderColor: '#4facfe',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)' } }
+                    }
+                }
+            });
+        }
+        
+        function updateRateChart() {
+            const container = document.getElementById('rateChartContainer');
+            if (!container) return;
+            
+            // Create canvas if it doesn't exist (replace skeleton)
+            let ctx = document.getElementById('rateHistoryChart');
+            if (!ctx) {
+                container.innerHTML = '<canvas id="rateHistoryChart"></canvas>';
+                ctx = document.getElementById('rateHistoryChart');
+            }
+            
+            const period = parseInt(document.getElementById('ratePeriod').value);
+            const chartData = rateHistory.slice(0, period).reverse();
+            
+            const labels = chartData.map(r => {
+                const date = r.date || new Date();
+                return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+            });
+            const values = chartData.map(r => r.rate || 0);
+            
+            if (rateHistoryChart) rateHistoryChart.destroy();
+            
+            rateHistoryChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '₱/kWh',
+                        data: values,
+                        borderColor: '#34d399',
+                        backgroundColor: 'rgba(52,211,153,0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    const idx = context[0].dataIndex;
+                                    const date = chartData[idx]?.date || new Date();
+                                    return date.toLocaleDateString('en-US', { 
+                                        weekday: 'long', 
+                                        year: 'numeric', 
+                                        month: 'long', 
+                                        day: 'numeric' 
+                                    });
+                                },
+                                label: function(context) {
+                                    return `₱${context.raw.toFixed(2)} per kWh`;
+                                },
+                                afterLabel: function(context) {
+                                    const idx = context.dataIndex;
+                                    const date = chartData[idx]?.date || new Date();
+                                    return `Updated at ${date.toLocaleTimeString('en-US', { 
+                                        hour: '2-digit', 
+                                        minute: '2-digit',
+                                        hour12: true 
+                                    })}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)' } }
+                    }
+                }
+            });
+            
+            // Update stats (removed Changes count)
+            if (values.length > 0) {
+                const low = Math.min(...values);
+                const high = Math.max(...values);
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                document.getElementById('rateStatLow').textContent = `₱${low.toFixed(2)}`;
+                document.getElementById('rateStatHigh').textContent = `₱${high.toFixed(2)}`;
+                document.getElementById('rateStatAvg').textContent = `₱${avg.toFixed(2)}`;
+            }
+        }
+        
+        function updateConsumptionChart() {
+            updateConsumptionHistoryChart();
+        }
+
+        // Reading Request
+        function requestReading() {
+            if (pendingReadingRequest) {
+                showToast('You already have a pending reading request', 'error');
+                return;
+            }
+            document.getElementById('readingModal').classList.add('active');
+        }
+        
+        function closeReadingModal() {
+            document.getElementById('readingModal').classList.remove('active');
+        }
+        
+        async function submitReadingRequest() {
+            if (pendingReadingRequest) {
+                showToast('You already have a pending reading request', 'error');
+                closeReadingModal();
+                return;
+            }
+            
+            try {
+                await addDoc(collection(db, 'readingRequests'), {
+                    userId: currentUser.uid,
+                    userName: currentUser.displayName || 'User',
+                    userPhone: currentUser.phone || '',
+                    userAddress: currentUser.homeAddress || currentUser.homeCity || '',
+                    status: 'pending',
+                    requestedAt: serverTimestamp()
+                });
+                closeReadingModal();
+                showToast('Reading request submitted!', 'success');
+            } catch (error) {
+                showToast('Failed to submit request: ' + error.message, 'error');
+            }
+        }
+        
+        // Notifications
+        function toggleNotifications() {
+            document.getElementById('notificationsPanel').classList.toggle('active');
+            document.getElementById('userMenu').classList.remove('active');
+        }
+        
+        async function markNotificationRead(notifId) {
+            const notifRef = doc(db, 'notifications', notifId);
+            await updateDoc(notifRef, { isRead: true });
+        }
+        
+        async function markAllNotificationsRead() {
+            const unread = notifications.filter(n => !n.isRead);
+            for (const n of unread) {
+                const notifRef = doc(db, 'notifications', n.id);
+                await updateDoc(notifRef, { isRead: true });
+            }
+            showToast('All notifications marked as read', 'success');
+        }
+        
+        // User Menu
+        function toggleUserMenu() {
+            document.getElementById('userMenu').classList.toggle('active');
+            document.getElementById('notificationsPanel').classList.remove('active');
+        }
+        
+        // Profile Modal
+        function openProfileModal() {
+            document.getElementById('userMenu').classList.remove('active');
+            document.getElementById('profileModal').classList.add('active');
+        }
+        
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('active');
+        }
+        
+        async function handleAvatarChange(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const avatarUrl = e.target.result;
+                try {
+                    const userRef = doc(db, 'users', currentUser.uid);
+                    await updateDoc(userRef, {
+                        avatarUrl: avatarUrl,
+                        profileUpdatedAt: new Date().toISOString()
+                    });
+                    currentUser.avatarUrl = avatarUrl;
+                    updateUI();
+                    showToast('Profile picture updated!', 'success');
+                } catch (error) {
+                    showToast('Failed to update profile picture', 'error');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Tab Navigation
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            // Update charts when switching to their tabs
+            if (tabName === 'consumption') updateConsumptionHistoryChart();
+            if (tabName === 'billing') updateRateChart();
+        }
+        
+        // Logout
+        function logout() {
+            localStorage.removeItem('smartgrid_user_id');
+            localStorage.removeItem('smartgrid_user_role');
+            window.location.href = '../index.html';
+        }
+        
+        // Expose functions to global scope for onclick handlers
+        window.toggleNotifications = toggleNotifications;
+        window.toggleUserMenu = toggleUserMenu;
+        window.openProfileModal = openProfileModal;
+        window.closeProfileModal = closeProfileModal;
+        window.logout = logout;
+        window.switchTab = switchTab;
+        window.requestReading = requestReading;
+        window.closeReadingModal = closeReadingModal;
+        window.submitReadingRequest = submitReadingRequest;
+        window.acknowledgeImportant = acknowledgeImportant;
+        window.markAllNotificationsRead = markAllNotificationsRead;
+        window.markNotificationRead = markNotificationRead;
+        window.handleAvatarChange = handleAvatarChange;
+        window.updateConsumptionChart = updateConsumptionChart;
+        window.updateRateChart = updateRateChart;
+        window.closeAnnouncementsModal = closeAnnouncementsModal;
+        
+        // Utility Functions
+        function getTimeAgo(date) {
+            if (!date) return 'Just now';
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return 'Just now';
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            const days = Math.floor(hours / 24);
+            return days < 7 ? `${days}d ago` : date.toLocaleDateString();
+        }
+        
+        // Update all time-ago elements dynamically every 30 seconds
+        function updateAllTimeAgo() {
+            document.querySelectorAll('.time-ago').forEach(el => {
+                const timestamp = parseInt(el.dataset.timestamp);
+                if (timestamp) {
+                    el.textContent = getTimeAgo(new Date(timestamp));
+                }
+            });
+        }
+        setInterval(updateAllTimeAgo, 30000); // Update every 30 seconds
+        
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<span class="material-icons icon-sm">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span> ${message}`;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        // Close menus when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#userAvatarBtn') && !e.target.closest('#userMenu')) {
+                document.getElementById('userMenu').classList.remove('active');
+            }
+            if (!e.target.closest('#notificationBtn') && !e.target.closest('#notificationsPanel')) {
+                document.getElementById('notificationsPanel').classList.remove('active');
+            }
+        });
+        
+        // Close modals on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+                document.getElementById('notificationsPanel').classList.remove('active');
+                document.getElementById('userMenu').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

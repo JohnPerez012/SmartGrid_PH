@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lineman Dashboard - SmartGrid PH</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../shared/styles.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+    <style>
+        .material-icons, .material-symbols-outlined { font-size: inherit; vertical-align: middle; }
+        .icon-sm { font-size: 18px; }
+        .icon-md { font-size: 24px; }
+        .icon-lg { font-size: 32px; }
+        .icon-xl { font-size: 48px; }
+        
+        body { background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 50%, #0a0a1a 100%); min-height: 100vh; }
+        .main-content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+        
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding: 16px 0; }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-title { font-size: 28px; font-weight: 700; color: #fff; }
+        .header-subtitle { color: rgba(255,255,255,0.6); font-size: 14px; }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        
+        /* User Avatar */
+        .user-avatar-btn {
+            width: 48px; height: 48px; border-radius: 50%; overflow: hidden;
+            cursor: pointer; border: 2px solid rgba(251, 191, 36, 0.5);
+            transition: all 0.3s ease; background: rgba(251, 191, 36, 0.2);
+            display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .user-avatar-btn:hover { border-color: #fbbf24; transform: scale(1.05); }
+        .user-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+        .user-avatar-btn .material-icons { color: #fbbf24; font-size: 24px; }
+</style>
+</head>
+<body>
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div>
+                    <div class="header-title"><span class="material-icons icon-lg" style="color:#fbbf24">engineering</span> Lineman Dashboard</div>
+                    <div class="header-subtitle">Welcome back, <span id="userName">Lineman</span></div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn" id="notificationBtn" onclick="toggleNotifications()">
+                    <span class="material-icons">notifications</span>
+                    <span class="notification-badge" id="notifBadge" style="display:none">0</span>
+                </button>
+                <div class="user-avatar-btn" id="userAvatarBtn" onclick="toggleUserMenu()">
+                    <span class="material-icons">person</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Menu Dropdown -->
+        <div class="user-menu" id="userMenu">
+            <div class="user-menu-header">
+                <img id="menuAvatar" src="" alt="Avatar" style="width:50px;height:50px;border-radius:50%;border:2px solid #fbbf24">
+                <div>
+                    <div id="menuName" style="font-weight:600;color:#fff">Lineman</div>
+                    <div style="color:#fbbf24;font-size:12px">Lineman</div>
+                </div>
+            </div>
+            <div class="user-menu-divider"></div>
+            <div class="user-menu-item" onclick="openProfileModal()">
+                <span class="material-icons">account_circle</span>
+                <span>My Profile</span>
+            </div>
+            <div class="user-menu-item" onclick="logout()">
+                <span class="material-icons" style="color:#ef4444">logout</span>
+                <span style="color:#ef4444">Sign Out</span>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(251,191,36,0.2)"><span class="material-icons" style="color:#fbbf24">pending_actions</span></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="pendingCount">0</div>
+                    <div class="stat-label">Pending Tasks</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(79,172,254,0.2)"><span class="material-icons" style="color:#4facfe">autorenew</span></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="inProgressCount">0</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(52,211,153,0.2)"><span class="material-icons" style="color:#34d399">check_circle</span></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="completedCount">0</div>
+                    <div class="stat-label">Completed Today</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(239,68,68,0.2)"><span class="material-icons" style="color:#ef4444">priority_high</span></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="urgentCount">0</div>
+                    <div class="stat-label">Urgent</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="assignments" onclick="switchTab('assignments')">
+                <span class="material-icons">assignment</span> My Assignments
+            </button>
+            <button class="tab-btn" data-tab="completed" onclick="switchTab('completed')">
+                <span class="material-icons">task_alt</span> Completed
+            </button>
+            <button class="tab-btn" data-tab="announcements" onclick="switchTab('announcements')">
+                <span class="material-icons">campaign</span> Announcements
+            </button>
+        </div>
+
+        <!-- Assignments Tab -->
+        <div class="tab-content active" id="tab-assignments">
+            <div class="section-header">
+                <h2><span class="material-icons">assignment</span> Active Assignments</h2>
+                <div class="filter-group">
+                    <select id="priorityFilter" onchange="filterAssignments()">
+                        <option value="all">All Priorities</option>
+                        <option value="urgent">Urgent</option>
+                        <option value="high">High</option>
+                        <option value="normal">Normal</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select id="typeFilter" onchange="filterAssignments()">
+                        <option value="all">All Types</option>
+                        <option value="inspection">Inspection</option>
+                        <option value="repair">Repair</option>
+                        <option value="installation">Installation</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                </div>
+            </div>
+            <div class="assignments-grid" id="assignmentsList">
+                <div class="empty-state">
+                    <span class="material-icons icon-xl">assignment_turned_in</span>
+                    <p>No pending assignments</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Tab -->
+        <div class="tab-content" id="tab-completed">
+            <div class="section-header">
+                <h2><span class="material-icons">task_alt</span> Completed Tasks</h2>
+            </div>
+            <div class="assignments-grid" id="completedList">
+                <div class="empty-state">
+                    <span class="material-icons icon-xl">history</span>
+                    <p>No completed tasks yet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Announcements Tab -->
+        <div class="tab-content" id="tab-announcements">
+            <div class="section-header">
+                <h2><span class="material-icons">campaign</span> Announcements</h2>
+            </div>
+            <div class="announcements-list" id="announcementsList">
+                <div class="empty-state">
+                    <span class="material-icons icon-xl">campaign</span>
+                    <p>No announcements</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div class="notifications-panel" id="notificationsPanel">
+        <div class="panel-header">
+            <h3><span class="material-icons">notifications</span> Notifications</h3>
+            <div style="display:flex;gap:12px;align-items:center">
+                <button class="text-btn" onclick="markAllNotificationsRead()">Mark all read</button>
+                <button class="icon-btn" onclick="toggleNotifications()"><span class="material-icons">close</span></button>
+            </div>
+        </div>
+        <div class="notifications-list" id="notificationsList">
+            <div class="empty-state">
+                <span class="material-icons icon-xl">notifications_off</span>
+                <p>No notifications</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content" style="max-width:500px">
+            <div class="modal-header">
+                <h3>My Profile</h3>
+                <button class="icon-btn" onclick="closeProfileModal()"><span class="material-icons">close</span></button>
+            </div>
+            <div class="profile-modal-body">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar-wrapper">
+                        <img id="profileAvatar" src="" alt="Avatar">
+                        <label class="avatar-edit-btn" for="avatarInput">
+                            <span class="material-icons">camera_alt</span>
+                        </label>
+                        <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarChange(event)">
+                    </div>
+                </div>
+                <div class="profile-info-grid">
+                    <div class="profile-info-item">
+                        <span class="material-icons">badge</span>
+                        <div>
+                            <label>Full Name</label>
+                            <span id="profileName">-</span>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="material-icons">phone</span>
+                        <div>
+                            <label>Phone</label>
+                            <span id="profilePhone">-</span>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="material-icons">email</span>
+                        <div>
+                            <label>Email</label>
+                            <span id="profileEmail">-</span>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="material-icons">location_on</span>
+                        <div>
+                            <label>Location</label>
+                            <span id="profileLocation">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assignment Detail Modal -->
+    <div class="modal" id="assignmentModal">
+        <div class="modal-content" style="max-width:600px">
+            <div class="modal-header">
+                <h3><span class="material-icons">assignment</span> Assignment Details</h3>
+                <button class="icon-btn" onclick="closeAssignmentModal()"><span class="material-icons">close</span></button>
+            </div>
+            <div class="assignment-detail-body" id="assignmentDetailBody">
+                <!-- Filled dynamically -->
+            </div>
+            <div class="modal-footer" id="assignmentModalFooter">
+                <!-- Action buttons -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Important Notification Modal -->
+    <div class="modal" id="importantModal">
+        <div class="modal-content important-modal">
+            <div class="important-header">
+                <span class="material-icons icon-xl" style="color:#ef4444">error</span>
+                <h2>Important Notice</h2>
+                <p>This requires your attention</p>
+            </div>
+            <div class="important-body">
+                <h3 id="importantTitle"></h3>
+                <p id="importantMessage"></p>
+                <div class="important-meta" id="importantMeta"></div>
+            </div>
+            <button class="btn btn-danger" onclick="acknowledgeImportant()" style="width:100%">I Understand</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <style>
+        /* Notification Button */
+        .notification-btn {
+            width: 44px; height: 44px; border-radius: 50%; border: none;
+            background: rgba(251,191,36,0.15); cursor: pointer; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .notification-btn:hover { background: rgba(251,191,36,0.25); }
+        .notification-btn .material-icons { color: #fbbf24; font-size: 24px; }
+        .notification-badge {
+            position: absolute; top: -4px; right: -4px; background: #ef4444;
+            color: #fff; font-size: 11px; font-weight: 600; min-width: 18px;
+            height: 18px; border-radius: 9px; display: flex; align-items: center;
+            justify-content: center; padding: 0 4px;
+        }
+        
+        /* User Menu */
+        .user-menu {
+            position: fixed; top: 80px; right: 24px; background: rgba(15,15,35,0.98);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+            padding: 16px; min-width: 240px; z-index: 1000; display: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .user-menu.active { display: block; }
+        .user-menu-header { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+        .user-menu-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 8px 0; }
+        .user-menu-item {
+            padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;
+            border-radius: 8px; transition: background 0.2s; color: rgba(255,255,255,0.8);
+        }
+        .user-menu-item:hover { background: rgba(251,191,36,0.1); }
+        .user-menu-item .material-icons { font-size: 20px; color: #fbbf24; }
+        
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 16px;
+        }
+        .stat-icon { width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .stat-icon .material-icons { font-size: 28px; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #fff; }
+        .stat-label { font-size: 13px; color: rgba(255,255,255,0.5); }
+        
+        /* Tab Navigation */
+        .tab-nav { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px; }
+        .tab-btn {
+            padding: 12px 20px; border: none; background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.6); border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; font-size: 14px; transition: all 0.3s;
+        }
+        .tab-btn:hover { background: rgba(251,191,36,0.1); color: #fbbf24; }
+        .tab-btn.active { background: rgba(251,191,36,0.2); color: #fbbf24; }
+        .tab-btn .material-icons { font-size: 20px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Section Header */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-header h2 { font-size: 20px; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .filter-group { display: flex; gap: 12px; }
+        .filter-group select {
+            padding: 8px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px; color: #fff; font-size: 13px; cursor: pointer;
+        }
+
+        /* Assignments Grid */
+        .assignments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 16px; }
+        .assignment-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 20px; cursor: pointer; transition: all 0.3s;
+        }
+        .assignment-card:hover { border-color: rgba(251,191,36,0.3); transform: translateY(-2px); }
+        .assignment-card.urgent { border-left: 4px solid #ef4444; }
+        .assignment-card.high { border-left: 4px solid #fb923c; }
+        .assignment-card.normal { border-left: 4px solid #4facfe; }
+        .assignment-card.low { border-left: 4px solid #9ca3af; }
+        
+        .assignment-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .assignment-type {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+            border-radius: 6px; font-size: 12px; font-weight: 500;
+        }
+        .assignment-type.inspection { background: rgba(79,172,254,0.2); color: #4facfe; }
+        .assignment-type.repair { background: rgba(251,191,36,0.2); color: #fbbf24; }
+        .assignment-type.installation { background: rgba(52,211,153,0.2); color: #34d399; }
+        .assignment-type.maintenance { background: rgba(167,139,250,0.2); color: #a78bfa; }
+        
+        .assignment-priority {
+            padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+        }
+        .assignment-priority.urgent { background: rgba(239,68,68,0.2); color: #ef4444; }
+        .assignment-priority.high { background: rgba(251,146,60,0.2); color: #fb923c; }
+        .assignment-priority.normal { background: rgba(79,172,254,0.2); color: #4facfe; }
+        .assignment-priority.low { background: rgba(156,163,175,0.2); color: #9ca3af; }
+        
+        .assignment-status {
+            padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600;
+        }
+        .assignment-status.pending { background: rgba(251,191,36,0.2); color: #fbbf24; }
+        .assignment-status.in-progress { background: rgba(79,172,254,0.2); color: #4facfe; }
+        .assignment-status.completed { background: rgba(52,211,153,0.2); color: #34d399; }
+        
+        .assignment-desc { color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 16px; line-height: 1.5; }
+        
+        .assignment-user {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            background: rgba(255,255,255,0.03); border-radius: 10px;
+        }
+        .assignment-user img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(79,172,254,0.3); }
+        .assignment-user-info { flex: 1; }
+        .assignment-user-name { color: #fff; font-weight: 500; font-size: 14px; }
+        .assignment-user-location { color: rgba(255,255,255,0.5); font-size: 12px; display: flex; align-items: center; gap: 4px; }
+        
+        .assignment-meta { display: flex; gap: 16px; margin-top: 12px; font-size: 12px; color: rgba(255,255,255,0.4); }
+        .assignment-meta span { display: flex; align-items: center; gap: 4px; }
+        
+        /* Announcements */
+        .announcements-list { display: flex; flex-direction: column; gap: 12px; }
+        .announcement-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 16px; border-left: 4px solid #4facfe;
+        }
+        .announcement-card.warning { border-left-color: #fbbf24; }
+        .announcement-card.danger { border-left-color: #ef4444; }
+        .announcement-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .announcement-title { font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .announcement-time { font-size: 12px; color: rgba(255,255,255,0.4); }
+        .announcement-message { color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+
+        /* Notifications Panel */
+        .notifications-panel {
+            position: fixed; top: 0; right: -400px; width: 400px; height: 100vh;
+            background: rgba(15,15,35,0.98); border-left: 1px solid rgba(255,255,255,0.1);
+            z-index: 1001; transition: right 0.3s ease; display: flex; flex-direction: column;
+        }
+        .notifications-panel.active { right: 0; }
+        .panel-header {
+            padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .panel-header h3 { color: #fff; display: flex; align-items: center; gap: 8px; margin: 0; }
+        .notifications-list { flex: 1; overflow-y: auto; padding: 12px; }
+        .notification-item {
+            padding: 14px; border-radius: 10px; margin-bottom: 8px; cursor: pointer;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.2s;
+        }
+        .notification-item:hover { background: rgba(255,255,255,0.05); }
+        .notification-item.unread { background: rgba(251,191,36,0.05); border-left: 3px solid #fbbf24; }
+        .notification-item.important { border-left-color: #ef4444; }
+        .notification-item.pending-deletion { opacity: 0.7; border-left-color: #f97316; background: rgba(249,115,22,0.05); }
+        .notification-deletion-notice {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 11px; color: #f97316; margin-bottom: 8px;
+            padding: 6px 10px; background: rgba(249,115,22,0.1);
+            border-radius: 6px; border: 1px solid rgba(249,115,22,0.2);
+        }
+        .notification-deletion-notice .material-icons { font-size: 14px; }
+        .notification-title { font-weight: 500; color: #fff; margin-bottom: 4px; font-size: 14px; }
+        .notification-message { color: rgba(255,255,255,0.6); font-size: 13px; margin-bottom: 6px; white-space: pre-wrap; word-wrap: break-word; }
+        .notification-time { color: rgba(255,255,255,0.4); font-size: 11px; }
+        .edited-tag { font-size: 11px; color: #fbbf24; font-weight: 400; margin-left: 6px; }
+        
+        /* Modals */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 2000; display: none;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #0f0f23; border-radius: 20px; width: 100%; max-width: 500px;
+            border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+        }
+        .modal-header {
+            padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h3 { color: #fff; margin: 0; display: flex; align-items: center; gap: 8px; }
+        .modal-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 12px; justify-content: flex-end; }
+        
+        /* Profile Modal */
+        .profile-modal-body { padding: 24px; }
+        .profile-avatar-section { text-align: center; margin-bottom: 24px; }
+        .profile-avatar-wrapper { position: relative; display: inline-block; }
+        .profile-avatar-wrapper img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #fbbf24; object-fit: cover; }
+        .avatar-edit-btn {
+            position: absolute; bottom: 0; right: 0; width: 32px; height: 32px;
+            background: #fbbf24; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; transition: all 0.2s;
+        }
+        .avatar-edit-btn:hover { transform: scale(1.1); }
+        .avatar-edit-btn .material-icons { font-size: 18px; color: #000; }
+        .profile-info-grid { display: flex; flex-direction: column; gap: 16px; }
+        .profile-info-item {
+            display: flex; align-items: center; gap: 16px; padding: 14px;
+            background: rgba(255,255,255,0.03); border-radius: 12px;
+        }
+        .profile-info-item .material-icons { color: #fbbf24; font-size: 24px; }
+        .profile-info-item label { font-size: 12px; color: rgba(255,255,255,0.5); display: block; }
+        .profile-info-item span:not(.material-icons) { color: #fff; font-size: 14px; }
+        
+        /* Important Modal */
+        .important-modal { border: 2px solid rgba(239,68,68,0.5); }
+        .important-header {
+            padding: 32px; text-align: center; background: rgba(239,68,68,0.1);
+            border-bottom: 1px solid rgba(239,68,68,0.3);
+        }
+        .important-header h2 { color: #fff; margin: 12px 0 4px; }
+        .important-header p { color: rgba(255,255,255,0.6); margin: 0; }
+        .important-body { padding: 24px; }
+        .important-body h3 { color: #fff; margin: 0 0 12px; }
+        .important-body p { color: rgba(255,255,255,0.8); line-height: 1.6; margin: 0 0 16px; }
+        .important-meta { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+        /* Assignment Detail Modal */
+        .assignment-detail-body { padding: 24px; }
+        .detail-section { margin-bottom: 20px; }
+        .detail-section-title { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 8px; text-transform: uppercase; }
+        .detail-row { display: flex; gap: 12px; margin-bottom: 12px; }
+        .detail-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; font-size: 13px; }
+        .detail-user-card {
+            display: flex; align-items: center; gap: 16px; padding: 16px;
+            background: rgba(255,255,255,0.03); border-radius: 12px;
+        }
+        .detail-user-card img { width: 50px; height: 50px; border-radius: 50%; border: 2px solid rgba(79,172,254,0.3); }
+        .detail-user-name { color: #fff; font-weight: 500; }
+        .detail-user-phone { color: rgba(255,255,255,0.5); font-size: 13px; display: flex; align-items: center; gap: 4px; }
+        .detail-user-location { color: rgba(255,255,255,0.5); font-size: 13px; display: flex; align-items: center; gap: 4px; }
+        .detail-notes { padding: 16px; background: rgba(255,255,255,0.03); border-radius: 12px; color: rgba(255,255,255,0.8); line-height: 1.6; }
+        
+        /* Buttons */
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 10px; font-size: 14px;
+            font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+            gap: 8px; transition: all 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(251,191,36,0.3); }
+        .btn-success { background: linear-gradient(135deg, #34d399, #10b981); color: #000; }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(52,211,153,0.3); }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
+        .text-btn { background: none; border: none; color: #fbbf24; cursor: pointer; font-size: 13px; }
+        .text-btn:hover { text-decoration: underline; }
+        .icon-btn { background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; padding: 4px; }
+        .icon-btn:hover { color: #fff; }
+        
+        /* Empty State */
+        .empty-state { text-align: center; padding: 60px 20px; color: rgba(255,255,255,0.4); }
+        .empty-state .material-icons { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+        .empty-state p { margin: 0; }
+        
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+            padding: 14px 24px; border-radius: 10px; background: #1a1a3a;
+            color: #fff; font-size: 14px; z-index: 3000; opacity: 0;
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success { border-color: rgba(52,211,153,0.5); }
+        .toast.error { border-color: rgba(239,68,68,0.5); }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .assignments-grid { grid-template-columns: 1fr; }
+            .tab-nav { flex-wrap: wrap; }
+            .notifications-panel { width: 100%; right: -100%; }
+            .filter-group { flex-direction: column; }
+        }
+    </style>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, getDocs, updateDoc, collection, query, where, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiaGgtNmcDjycQ4u4zwnT5qGQ-bumaGOE",
+            authDomain: "smartgrid-ph.firebaseapp.com",
+            projectId: "smartgrid-ph",
+            storageBucket: "smartgrid-ph.firebasestorage.app",
+            messagingSenderId: "886582403528",
+            appId: "1:886582403528:web:85068e95321e256963a0fd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        let currentUser = null;
+        let assignments = [];
+        let announcements = [];
+        let notifications = [];
+        let currentImportantNotif = null;
+        
+        // Check auth on load - use localStorage since login is PIN-based
+        const storedUserId = localStorage.getItem('smartgrid_user_id');
+        const storedUserRole = localStorage.getItem('smartgrid_user_role');
+        
+        if (!storedUserId) {
+            window.location.href = '../index.html';
+        } else {
+            // Load user data
+            initializeUser(storedUserId);
+        }
+        
+        async function initializeUser(userId) {
+            try {
+                const userDocRef = doc(db, 'users', userId);
+                const userDocSnap = await getDoc(userDocRef);
+                if (!userDocSnap.exists()) {
+                    showToast('User not found', 'error');
+                    localStorage.removeItem('smartgrid_user_id');
+                    localStorage.removeItem('smartgrid_user_role');
+                    window.location.href = '../index.html';
+                    return;
+                }
+                
+                const userData = userDocSnap.data();
+                if (userData.role !== 'lineman') {
+                    showToast('Access denied. Lineman role required.', 'error');
+                    localStorage.removeItem('smartgrid_user_id');
+                    localStorage.removeItem('smartgrid_user_role');
+                    setTimeout(() => window.location.href = '../index.html', 1500);
+                    return;
+                }
+                
+                if (userData.disabled) {
+                    showToast('Your account has been disabled.', 'error');
+                    localStorage.removeItem('smartgrid_user_id');
+                    localStorage.removeItem('smartgrid_user_role');
+                    setTimeout(() => window.location.href = '../index.html', 1500);
+                    return;
+                }
+                
+                // Check if setup is completed
+                if (!userData.setupCompleted) {
+                    showToast('Please complete your profile setup first.', 'info');
+                    setTimeout(() => window.location.href = '../setup.html', 1000);
+                    return;
+                }
+                
+                currentUser = { uid: userId, ...userData };
+                updateUI();
+                loadData();
+            } catch (error) {
+                console.error('Auth error:', error);
+                showToast('Authentication error', 'error');
+            }
+        }
+        
+        function updateUI() {
+            const avatarUrl = currentUser.avatarUrl || `https://api.dicebear.com/7.x/personas/png?seed=${currentUser.displayName || 'lineman'}&size=128`;
+            
+            document.getElementById('userName').textContent = currentUser.displayName || 'Lineman';
+            document.getElementById('menuName').textContent = currentUser.displayName || 'Lineman';
+            document.getElementById('menuAvatar').src = avatarUrl;
+            
+            // Profile modal
+            document.getElementById('profileAvatar').src = avatarUrl;
+            document.getElementById('profileName').textContent = currentUser.displayName || '-';
+            document.getElementById('profilePhone').textContent = currentUser.phone || '-';
+            document.getElementById('profileEmail').textContent = currentUser.email || '-';
+            document.getElementById('profileLocation').textContent = currentUser.homeCity || currentUser.homeAddress || '-';
+            
+            // Update avatar button
+            const avatarBtn = document.getElementById('userAvatarBtn');
+            if (currentUser.avatarUrl) {
+                avatarBtn.innerHTML = `<img src="${avatarUrl}" alt="Avatar">`;
+            }
+        }
+                                                                                            
+        function loadData() {
+            // Load assignments for this lineman
+            const assignmentsQuery = query(
+                collection(db, 'assignments'),
+                where('linemanId', '==', currentUser.uid),
+                orderBy('createdAt', 'desc')
+            );
+            onSnapshot(assignmentsQuery, (snapshot) => {
+                assignments = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAssignments();
+                updateStats();
+            }, (error) => {
+                console.error('Assignments error:', error);
+            });
+            
+            // Load announcements
+            const announcementsQuery = query(collection(db, 'announcements'), orderBy('createdAt', 'desc'));
+            onSnapshot(announcementsQuery, (snapshot) => {
+                announcements = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAnnouncements();
+            });
+            
+            // Load notifications
+            const notificationsQuery = query(
+                collection(db, 'notifications'),
+                where('recipientId', '==', currentUser.uid),
+                orderBy('createdAt', 'desc')
+            );
+            onSnapshot(notificationsQuery, (snapshot) => {
+                notifications = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderNotifications();
+                checkImportantNotifications();
+            });
+        }
+        
+        function updateStats() {
+            const pending = assignments.filter(a => a.status === 'pending');
+            const inProgress = assignments.filter(a => a.status === 'in-progress');
+            const urgent = assignments.filter(a => (a.status === 'pending' || a.status === 'in-progress') && a.priority === 'urgent');
+            
+            // Completed today
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const completedToday = assignments.filter(a => {
+                if (a.status !== 'completed' || !a.completedAt) return false;
+                const completedDate = a.completedAt.toDate ? a.completedAt.toDate() : new Date(a.completedAt);
+                return completedDate >= today;
+            });
+            
+            document.getElementById('pendingCount').textContent = pending.length;
+            document.getElementById('inProgressCount').textContent = inProgress.length;
+            document.getElementById('completedCount').textContent = completedToday.length;
+            document.getElementById('urgentCount').textContent = urgent.length;
+        }
+        
+        function renderAssignments() {
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+            
+            let active = assignments.filter(a => a.status === 'pending' || a.status === 'in-progress');
+            let completed = assignments.filter(a => a.status === 'completed');
+            
+            // Apply filters
+            if (priorityFilter !== 'all') {
+                active = active.filter(a => a.priority === priorityFilter);
+            }
+            if (typeFilter !== 'all') {
+                active = active.filter(a => a.taskType === typeFilter);
+            }
+            
+            // Render active assignments
+            const activeContainer = document.getElementById('assignmentsList');
+            if (active.length === 0) {
+                activeContainer.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons icon-xl">assignment_turned_in</span>
+                        <p>No pending assignments</p>
+                    </div>
+                `;
+            } else {
+                activeContainer.innerHTML = active.map(a => renderAssignmentCard(a)).join('');
+            }
+            
+            // Render completed assignments
+            const completedContainer = document.getElementById('completedList');
+            if (completed.length === 0) {
+                completedContainer.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons icon-xl">history</span>
+                        <p>No completed tasks yet</p>
+                    </div>
+                `;
+            } else {
+                completedContainer.innerHTML = completed.slice(0, 20).map(a => renderAssignmentCard(a, true)).join('');
+            }
+        }
+
+        function renderAssignmentCard(assignment, isCompleted = false) {
+            const userAvatar = assignment.userAvatar || `https://api.dicebear.com/7.x/personas/png?seed=${assignment.userName}&size=64`;
+            const taskIcons = {
+                inspection: 'search', repair: 'build', installation: 'flash_on', maintenance: 'construction'
+            };
+            const icon = taskIcons[assignment.taskType] || 'assignment';
+            const createdAt = assignment.createdAt?.toDate ? assignment.createdAt.toDate() : new Date();
+            
+            return `
+                <div class="assignment-card ${assignment.priority}" onclick="openAssignmentDetail('${assignment.id}')">
+                    <div class="assignment-header">
+                        <span class="assignment-type ${assignment.taskType}">
+                            <span class="material-icons icon-sm">${icon}</span>
+                            ${assignment.taskType.charAt(0).toUpperCase() + assignment.taskType.slice(1)}
+                        </span>
+                        <div style="display:flex;gap:8px;align-items:center">
+                            <span class="assignment-priority ${assignment.priority}">${assignment.priority}</span>
+                            <span class="assignment-status ${assignment.status}">${assignment.status.replace('-', ' ')}</span>
+                        </div>
+                    </div>
+                    <p class="assignment-desc">${assignment.description || 'No description'}</p>
+                    <div class="assignment-user">
+                        <img src="${userAvatar}" alt="User">
+                        <div class="assignment-user-info">
+                            <div class="assignment-user-name">${assignment.userName || 'Unknown User'}</div>
+                            <div class="assignment-user-location">
+                                <span class="material-icons icon-sm">location_on</span>
+                                ${assignment.userLocation || 'Location not specified'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="assignment-meta">
+                        <span><span class="material-icons icon-sm">schedule</span> ${getTimeAgo(createdAt)}</span>
+                        ${assignment.userPhone ? `<span><span class="material-icons icon-sm">phone</span> ${assignment.userPhone}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderAnnouncements() {
+            const container = document.getElementById('announcementsList');
+            if (announcements.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons icon-xl">campaign</span>
+                        <p>No announcements</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = announcements.map(a => {
+                const typeIcons = { info: 'info', warning: 'warning', danger: 'error' };
+                const icon = typeIcons[a.type] || 'info';
+                const createdAt = a.createdAt?.toDate ? a.createdAt.toDate() : new Date();
+                const isEdited = a.editedAt;
+                
+                return `
+                    <div class="announcement-card ${a.type}">
+                        <div class="announcement-header">
+                            <div class="announcement-title">
+                                <span class="material-icons icon-sm" style="color:${a.type === 'danger' ? '#ef4444' : a.type === 'warning' ? '#fbbf24' : '#4facfe'}">${icon}</span>
+                                ${a.title}
+                                ${isEdited ? '<span class="edited-tag">(edited)</span>' : ''}
+                            </div>
+                            <span class="announcement-time">${getTimeAgo(createdAt)}</span>
+                        </div>
+                        <p class="announcement-message">${a.message}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderNotifications() {
+            const container = document.getElementById('notificationsList');
+            const unreadCount = notifications.filter(n => !n.isRead && !n.pendingDeletion).length;
+            
+            // Update badge
+            const badge = document.getElementById('notifBadge');
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+            
+            if (notifications.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons icon-xl">notifications_off</span>
+                        <p>No notifications</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = notifications.map(n => {
+                const createdAt = n.createdAt?.toDate ? n.createdAt.toDate() : new Date();
+                const isPendingDeletion = n.pendingDeletion;
+                const deletionDate = n.deletionDate?.toDate ? n.deletionDate.toDate() : null;
+                const daysLeft = deletionDate ? Math.max(0, Math.ceil((deletionDate - new Date()) / (1000 * 60 * 60 * 24))) : 0;
+                const isEdited = n.editedAt;
+                
+                return `
+                    <div class="notification-item ${!n.isRead ? 'unread' : ''} ${n.priority === 'important' ? 'important' : ''} ${isPendingDeletion ? 'pending-deletion' : ''}" onclick="markNotificationRead('${n.id}')">
+                        ${isPendingDeletion ? `
+                            <div class="notification-deletion-notice">
+                                <span class="material-icons icon-sm">schedule</span>
+                                This message will be deleted in ${daysLeft} day${daysLeft !== 1 ? 's' : ''} by admin
+                            </div>
+                        ` : ''}
+                        <div class="notification-title">
+                            ${n.priority === 'important' ? '<span class="material-icons icon-sm" style="color:#ef4444">error</span> ' : ''}
+                            ${n.title}
+                            ${isEdited ? '<span class="edited-tag">(edited)</span>' : ''}
+                        </div>
+                        <div class="notification-message">${n.message}</div>
+                        <div class="notification-time">${getTimeAgo(createdAt)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function checkImportantNotifications() {
+            const important = notifications.find(n => n.priority === 'important' && !n.isModalShown);
+            if (important && !currentImportantNotif) {
+                currentImportantNotif = important;
+                document.getElementById('importantTitle').textContent = important.title;
+                document.getElementById('importantMessage').textContent = important.message;
+                const createdAt = important.createdAt?.toDate ? important.createdAt.toDate() : new Date();
+                document.getElementById('importantMeta').textContent = `From: Admin • ${getTimeAgo(createdAt)}`;
+                document.getElementById('importantModal').classList.add('active');
+            }
+        }
+        
+        async function acknowledgeImportant() {
+            if (currentImportantNotif) {
+                const notifRef = doc(db, 'notifications', currentImportantNotif.id);
+                await updateDoc(notifRef, { isModalShown: true });
+                document.getElementById('importantModal').classList.remove('active');
+                currentImportantNotif = null;
+            }
+        }
+        
+        // Assignment Detail Modal
+        function openAssignmentDetail(assignmentId) {
+            const assignment = assignments.find(a => a.id === assignmentId);
+            if (!assignment) return;
+            
+            const userAvatar = assignment.userAvatar || `https://api.dicebear.com/7.x/personas/png?seed=${assignment.userName}&size=64`;
+            const taskIcons = { inspection: 'search', repair: 'build', installation: 'flash_on', maintenance: 'construction' };
+            const icon = taskIcons[assignment.taskType] || 'assignment';
+            const createdAt = assignment.createdAt?.toDate ? assignment.createdAt.toDate() : new Date();
+            
+            document.getElementById('assignmentDetailBody').innerHTML = `
+                <div class="detail-section">
+                    <div class="detail-section-title">Task Information</div>
+                    <div class="detail-row">
+                        <span class="detail-badge assignment-type ${assignment.taskType}">
+                            <span class="material-icons icon-sm">${icon}</span>
+                            ${assignment.taskType.charAt(0).toUpperCase() + assignment.taskType.slice(1)}
+                        </span>
+                        <span class="detail-badge assignment-priority ${assignment.priority}">${assignment.priority}</span>
+                        <span class="detail-badge assignment-status ${assignment.status}">${assignment.status.replace('-', ' ')}</span>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-section-title">Description</div>
+                    <div class="detail-notes">${assignment.description || 'No description provided'}</div>
+                </div>
+                ${assignment.notes ? `
+                <div class="detail-section">
+                    <div class="detail-section-title">Additional Notes</div>
+                    <div class="detail-notes">${assignment.notes}</div>
+                </div>
+                ` : ''}
+                <div class="detail-section">
+                    <div class="detail-section-title">Consumer Information</div>
+                    <div class="detail-user-card">
+                        <img src="${userAvatar}" alt="User">
+                        <div>
+                            <div class="detail-user-name">${assignment.userName || 'Unknown'}</div>
+                            <div class="detail-user-phone"><span class="material-icons icon-sm">phone</span> ${assignment.userPhone || 'Not provided'}</div>
+                            <div class="detail-user-location"><span class="material-icons icon-sm">location_on</span> ${assignment.userLocation || 'Not specified'}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-section-title">Timeline</div>
+                    <div style="color:rgba(255,255,255,0.6);font-size:13px">
+                        <div style="margin-bottom:8px"><span class="material-icons icon-sm">schedule</span> Created: ${createdAt.toLocaleString()}</div>
+                        ${assignment.startedAt ? `<div style="margin-bottom:8px"><span class="material-icons icon-sm">play_arrow</span> Started: ${(assignment.startedAt.toDate ? assignment.startedAt.toDate() : new Date(assignment.startedAt)).toLocaleString()}</div>` : ''}
+                        ${assignment.completedAt ? `<div><span class="material-icons icon-sm">check_circle</span> Completed: ${(assignment.completedAt.toDate ? assignment.completedAt.toDate() : new Date(assignment.completedAt)).toLocaleString()}</div>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            // Footer buttons
+            const footer = document.getElementById('assignmentModalFooter');
+            if (assignment.status === 'pending') {
+                footer.innerHTML = `
+                    <button class="btn btn-secondary" onclick="closeAssignmentModal()">Close</button>
+                    <button class="btn btn-primary" onclick="startAssignment('${assignment.id}')">
+                        <span class="material-icons icon-sm">play_arrow</span> Start Task
+                    </button>
+                `;
+            } else if (assignment.status === 'in-progress') {
+                footer.innerHTML = `
+                    <button class="btn btn-secondary" onclick="closeAssignmentModal()">Close</button>
+                    <button class="btn btn-success" onclick="completeAssignment('${assignment.id}')">
+                        <span class="material-icons icon-sm">check</span> Mark Complete
+                    </button>
+                `;
+            } else {
+                footer.innerHTML = `<button class="btn btn-secondary" onclick="closeAssignmentModal()">Close</button>`;
+            }
+            
+            document.getElementById('assignmentModal').classList.add('active');
+        }
+        
+        function closeAssignmentModal() {
+            document.getElementById('assignmentModal').classList.remove('active');
+        }
+
+        async function startAssignment(assignmentId) {
+            try {
+                const assignmentRef = doc(db, 'assignments', assignmentId);
+                await updateDoc(assignmentRef, {
+                    status: 'in-progress',
+                    startedAt: serverTimestamp()
+                });
+                closeAssignmentModal();
+                showToast('Task started!', 'success');
+            } catch (error) {
+                showToast('Failed to start task: ' + error.message, 'error');
+            }
+        }
+        
+        async function completeAssignment(assignmentId) {
+            try {
+                const assignmentRef = doc(db, 'assignments', assignmentId);
+                await updateDoc(assignmentRef, {
+                    status: 'completed',
+                    completedAt: serverTimestamp()
+                });
+                closeAssignmentModal();
+                showToast('Task completed!', 'success');
+            } catch (error) {
+                showToast('Failed to complete task: ' + error.message, 'error');
+            }
+        }
+        
+        // Notifications
+        function toggleNotifications() {
+            document.getElementById('notificationsPanel').classList.toggle('active');
+            document.getElementById('userMenu').classList.remove('active');
+        }
+        
+        async function markNotificationRead(notifId) {
+            const notifRef = doc(db, 'notifications', notifId);
+            await updateDoc(notifRef, { isRead: true });
+        }
+        
+        async function markAllNotificationsRead() {
+            const unread = notifications.filter(n => !n.isRead);
+            for (const n of unread) {
+                const notifRef = doc(db, 'notifications', n.id);
+                await updateDoc(notifRef, { isRead: true });
+            }
+            showToast('All notifications marked as read', 'success');
+        }
+        
+        // User Menu
+        function toggleUserMenu() {
+            document.getElementById('userMenu').classList.toggle('active');
+            document.getElementById('notificationsPanel').classList.remove('active');
+        }
+        
+        // Profile Modal
+        function openProfileModal() {
+            document.getElementById('userMenu').classList.remove('active');
+            document.getElementById('profileModal').classList.add('active');
+        }
+        
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('active');
+        }
+        
+        async function handleAvatarChange(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Convert to base64 (for simplicity - in production use Firebase Storage)
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const avatarUrl = e.target.result;
+                try {
+                    const userRef = doc(db, 'users', currentUser.uid);
+                    await updateDoc(userRef, {
+                        avatarUrl: avatarUrl,
+                        profileUpdatedAt: new Date().toISOString()
+                    });
+                    currentUser.avatarUrl = avatarUrl;
+                    updateUI();
+                    showToast('Profile picture updated!', 'success');
+                } catch (error) {
+                    showToast('Failed to update profile picture', 'error');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Tab Navigation
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+        
+        function filterAssignments() {
+            renderAssignments();
+        }
+        
+        // Logout
+        function logout() {
+            localStorage.removeItem('smartgrid_user_id');
+            localStorage.removeItem('smartgrid_user_role');
+            window.location.href = '../index.html';
+        }
+        
+        // Utility Functions
+        function getTimeAgo(date) {
+            if (!date) return 'Just now';
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return 'Just now';
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            const days = Math.floor(hours / 24);
+            return days < 7 ? `${days}d ago` : date.toLocaleDateString();
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<span class="material-icons icon-sm">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span> ${message}`;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        // Expose functions to global scope for onclick handlers
+        window.toggleNotifications = toggleNotifications;
+        window.toggleUserMenu = toggleUserMenu;
+        window.openProfileModal = openProfileModal;
+        window.closeProfileModal = closeProfileModal;
+        window.logout = logout;
+        window.switchTab = switchTab;
+        window.filterAssignments = filterAssignments;
+        window.openAssignmentDetail = openAssignmentDetail;
+        window.closeAssignmentModal = closeAssignmentModal;
+        window.startAssignment = startAssignment;
+        window.completeAssignment = completeAssignment;
+        window.acknowledgeImportant = acknowledgeImportant;
+        window.markAllNotificationsRead = markAllNotificationsRead;
+        window.markNotificationRead = markNotificationRead;
+        window.handleAvatarChange = handleAvatarChange;
+        
+        // Close menus when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#userAvatarBtn') && !e.target.closest('#userMenu')) {
+                document.getElementById('userMenu').classList.remove('active');
+            }
+            if (!e.target.closest('#notificationBtn') && !e.target.closest('#notificationsPanel')) {
+                document.getElementById('notificationsPanel').classList.remove('active');
+            }
+        });
+        
+        // Close modals on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+                document.getElementById('notificationsPanel').classList.remove('active');
+                document.getElementById('userMenu').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

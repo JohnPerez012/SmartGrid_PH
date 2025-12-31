@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Setup - SmartGrid PH</title>
+    <link rel="icon" href="data:,">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 50%, #0a0a1a 100%);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .material-icons { font-size: inherit; vertical-align: middle; }
+        
+        .setup-container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 0;
+        }
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .step-circle .material-icons { font-size: 18px; }
+        .progress-step.completed .step-circle { cursor: pointer; }
+        .progress-step.completed .step-circle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4);
+        }
+        .step-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .progress-step.active .step-circle {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            border-color: #4facfe;
+            color: #0a0a1a;
+            box-shadow: 0 4px 20px rgba(79, 172, 254, 0.4);
+        }
+        .progress-step.active .step-label { color: #4facfe; }
+        .progress-step.completed .step-circle {
+            background: #34d399;
+            border-color: #34d399;
+            color: #fff;
+        }
+        .progress-step.completed .step-label { color: #34d399; }
+        .progress-line {
+            width: 60px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            margin: 0 8px;
+            margin-bottom: 20px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-line .fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #34d399, #4facfe);
+            transition: width 0.5s ease;
+        }
+        
+        /* Step Cards */
+        .step-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 24px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .step-card.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .step-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .step-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(79,172,254,0.2), rgba(0,242,254,0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 26px;
+        }
+        .step-header h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        .step-header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 13px;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 6px;
+        }
+        .form-group label .required { color: #ef4444; }
+        .form-group label .optional { color: rgba(255,255,255,0.4); font-size: 11px; }
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: rgba(79,172,254,0.1);
+        }
+        .form-input::placeholder { color: rgba(255,255,255,0.3); }
+        .form-error {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+        }
+        .form-group.error .form-input { border-color: #ef4444; }
+        .form-group.error .form-error { display: block; }
+        
+        /* Map Container */
+        .map-container {
+            height: 220px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 12px;
+            position: relative;
+        }
+        #map { height: 100%; width: 100%; }
+        .map-instructions {
+            background: rgba(79,172,254,0.1);
+            border: 1px solid rgba(79,172,254,0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .map-instructions .material-icons { color: #4facfe; font-size: 18px; }
+        .location-display {
+            background: rgba(52,211,153,0.1);
+            border: 1px solid rgba(52,211,153,0.3);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #34d399;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .location-display.show { display: flex; }
+        .location-display .material-icons { font-size: 18px; }
+        .location-text { flex: 1; line-height: 1.4; }
+        
+        /* Terms Container */
+        .terms-container {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.8);
+        }
+        .terms-container h3 {
+            color: #4facfe;
+            font-size: 13px;
+            margin: 12px 0 8px;
+        }
+        .terms-container h3:first-child { margin-top: 0; }
+        .terms-container ul {
+            margin-left: 16px;
+            margin-bottom: 10px;
+        }
+        .terms-container li { margin-bottom: 4px; }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .checkbox-group:hover { background: rgba(255,255,255,0.05); }
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #4facfe;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .checkbox-group label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            line-height: 1.4;
+        }
+        
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.7);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #0a0a1a;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(79, 172, 254, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            color: #fff;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(52, 211, 153, 0.4);
+        }
+        .btn .material-icons { font-size: 18px; }
+        
+        /* Welcome Badge */
+        .welcome-badge {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .welcome-badge span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(79,172,254,0.1);
+            border: 1px solid rgba(79,172,254,0.2);
+            border-radius: 16px;
+            font-size: 12px;
+            color: #4facfe;
+        }
+        
+        /* Loading */
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 14px 24px;
+            border-radius: 12px;
+            background: rgba(15, 15, 35, 0.95);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 14px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { border-color: rgba(52,211,153,0.4); }
+        .toast.error { border-color: rgba(239,68,68,0.4); }
+        
+        /* Responsive */
+        @media (max-width: 500px) {
+            .setup-container { padding: 0; }
+            .step-card { padding: 20px 16px; border-radius: 16px; }
+            .progress-line { width: 36px; }
+            .map-container { height: 180px; }
+            .terms-container { max-height: 160px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-container">
+        <!-- Welcome Badge -->
+        <div class="welcome-badge">
+            <span><span class="material-icons">bolt</span> SmartGrid PH Setup</span>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-step active" data-step="1">
+                <div class="step-circle"><span class="material-icons">person</span></div>
+                <div class="step-label">Profile</div>
+            </div>
+            <div class="progress-line"><div class="fill" id="progress1"></div></div>
+            <div class="progress-step" data-step="2">
+                <div class="step-circle"><span class="material-icons">location_on</span></div>
+                <div class="step-label">Location</div>
+            </div>
+            <div class="progress-line"><div class="fill" id="progress2"></div></div>
+            <div class="progress-step" data-step="3">
+                <div class="step-circle"><span class="material-icons">description</span></div>
+                <div class="step-label">Terms</div>
+            </div>
+        </div>
+        
+        <!-- Step 1: Profile Info -->
+        <div class="step-card active" id="step1">
+            <div class="step-header">
+                <div class="step-icon"><span class="material-icons">person</span></div>
+                <h2>Personal Information</h2>
+                <p>Let's get to know you better</p>
+            </div>
+            
+            <div class="form-group" id="nameGroup">
+                <label>Full Name <span class="required">*</span></label>
+                <input type="text" class="form-input" id="fullName" placeholder="Enter your full name">
+                <div class="form-error">Please enter your full name</div>
+            </div>
+            
+            <div class="form-group" id="phoneGroup">
+                <label>Contact Number <span class="required">*</span></label>
+                <input type="tel" class="form-input" id="contactNumber" placeholder="e.g., 09123456789">
+                <div class="form-error">Please enter a valid contact number</div>
+            </div>
+            
+            <div class="form-group" id="emailGroup">
+                <label>Email Address <span class="optional">(optional)</span></label>
+                <input type="email" class="form-input" id="emailAddress" placeholder="your@email.com">
+                <div class="form-error">Please enter a valid email address</div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" id="nextStep1">
+                    Next <span class="material-icons">arrow_forward</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Step 2: Location -->
+        <div class="step-card" id="step2">
+            <div class="step-header">
+                <div class="step-icon"><span class="material-icons">location_on</span></div>
+                <h2>Your Location</h2>
+                <p>Pin your address on the map</p>
+            </div>
+            
+            <div class="map-instructions">
+                <span class="material-icons">touch_app</span>
+                <span>Tap on the map to pin your location, or use the locate button to use your current location.</span>
+            </div>
+            
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+            
+            <div class="location-display" id="locationDisplay">
+                <span class="material-icons">check_circle</span>
+                <span class="location-text" id="locationText">Location selected</span>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="backStep2">
+                    <span class="material-icons">arrow_back</span> Back
+                </button>
+                <button class="btn btn-primary" id="nextStep2" disabled>
+                    Next <span class="material-icons">arrow_forward</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Step 3: Terms & Conditions -->
+        <div class="step-card" id="step3">
+            <div class="step-header">
+                <div class="step-icon"><span class="material-icons">description</span></div>
+                <h2>Terms & Conditions</h2>
+                <p>Please read and accept our terms</p>
+            </div>
+            
+            <div class="terms-container" id="termsContainer">
+                <h3>1. Terms of Service</h3>
+                <p>Welcome to SmartGrid PH. By using our services, you agree to the following terms:</p>
+                <ul>
+                    <li>You must provide accurate and complete information during registration.</li>
+                    <li>You are responsible for maintaining the confidentiality of your account credentials.</li>
+                    <li>You agree to use the service only for lawful purposes.</li>
+                    <li>SmartGrid PH reserves the right to modify or terminate services at any time.</li>
+                </ul>
+                
+                <h3>2. Privacy Policy</h3>
+                <p>Your privacy is important to us. We collect and use your data as follows:</p>
+                <ul>
+                    <li>Personal information (name, contact, location) is used to provide our services.</li>
+                    <li>Consumption data is collected to generate accurate billing and usage reports.</li>
+                    <li>We do not sell or share your personal data with third parties without consent.</li>
+                    <li>You may request deletion of your data by contacting our support team.</li>
+                </ul>
+                
+                <h3>3. Data Usage</h3>
+                <p>By using SmartGrid PH, you consent to:</p>
+                <ul>
+                    <li>Collection of electricity consumption data from your meter.</li>
+                    <li>Storage of your location data for service delivery purposes.</li>
+                    <li>Receiving notifications about your account, billing, and service updates.</li>
+                    <li>Anonymous usage statistics to improve our services.</li>
+                </ul>
+                
+                <h3>4. User Responsibilities</h3>
+                <ul>
+                    <li>Ensure your meter is accessible for reading by authorized personnel.</li>
+                    <li>Report any discrepancies in your consumption data promptly.</li>
+                    <li>Pay your bills on time to avoid service interruption.</li>
+                    <li>Keep your contact information up to date.</li>
+                </ul>
+                
+                <h3>5. Limitation of Liability</h3>
+                <p>SmartGrid PH shall not be liable for any indirect, incidental, or consequential damages arising from the use of our services. Our liability is limited to the amount paid for services in the preceding 12 months.</p>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="agreeTerms">
+                <label for="agreeTerms">I have read and agree to the <strong>Terms of Service</strong>, <strong>Privacy Policy</strong>, and <strong>Data Usage</strong> policies of SmartGrid PH.</label>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="backStep3">
+                    <span class="material-icons">arrow_back</span> Back
+                </button>
+                <button class="btn btn-success" id="completeSetup" disabled>
+                    <span class="material-icons">check</span> Complete Setup
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="setup.js"></script>
+</body>
+</html>

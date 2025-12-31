@@ -1,0 +1,74 @@
+IL<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SmartGrid PH</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <canvas id="electricity"></canvas>
+    
+    <div class="login-container">
+        <button class="nav-arrow nav-arrow-left" aria-label="Shift view left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+        </button>
+        <div class="login-box">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+            </div>
+            <h1 id="formTitle">Welcome Back</h1>
+            <p class="subtitle" id="formSubtitle">Sign in to continue</p>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="username" required placeholder=" " autocomplete="username">
+                    <label for="username">Username or Phone</label>
+                    <span class="input-highlight"></span>
+                </div>
+                
+                <div class="pin-group">
+                    <label class="pin-label">Enter 6-digit PIN</label>
+                    <div class="pin-inputs" id="pinInputs">
+                        <input type="password" maxlength="1" class="pin-input" data-index="0" inputmode="numeric">
+                        <input type="password" maxlength="1" class="pin-input" data-index="1" inputmode="numeric">
+                        <input type="password" maxlength="1" class="pin-input" data-index="2" inputmode="numeric">
+                        <input type="password" maxlength="1" class="pin-input" data-index="3" inputmode="numeric">
+                        <input type="password" maxlength="1" class="pin-input" data-index="4" inputmode="numeric">
+                        <input type="password" maxlength="1" class="pin-input" data-index="5" inputmode="numeric">
+                    </div>
+                </div>
+                
+                <div class="options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="remember">
+                        <span class="checkmark"></span>
+                        Remember me
+                    </label>
+                    <a href="#" class="forgot-password" id="forgotPin">Forgot PIN?</a>
+                </div>
+                
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span>Sign In</span>
+                    <div class="btn-electricity"></div>
+                </button>
+            </form>
+
+            <div id="authMessage" class="auth-message"></div>
+        </div>
+        <button class="nav-arrow nav-arrow-right" aria-label="Shift view right">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        </button>
+    </div>
+    
+    <script src="script.js"></script>
+    <script type="module" src="auth.js"></script>
+</body>
+</html>

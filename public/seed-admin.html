@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seed Admin Account - SmartGrid PH</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 50%, #0a0a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            margin: 0;
+        }
+        .container {
+            background: rgba(15, 15, 35, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+        h1 { color: #4facfe; margin-bottom: 20px; }
+        .status { margin: 20px 0; padding: 15px; border-radius: 10px; }
+        .success { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+        .error { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .info { background: rgba(79, 172, 254, 0.2); color: #4facfe; }
+        button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            color: #0a0a1a;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover { transform: translateY(-2px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .details { text-align: left; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-top: 20px; font-size: 14px; }
+        .details p { margin: 8px 0; }
+        .label { color: #888; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Seed Admin Account</h1>
+        <p>Create the admin account in Firestore</p>
+        
+        <div class="details">
+            <p><span class="label">Email:</span> smartphadmin@gmail.com</p>
+            <p><span class="label">Username:</span> admin</p>
+            <p><span class="label">Display Name:</span> ADMIN</p>
+            <p><span class="label">Role:</span> admin</p>
+            <p><span class="label">PIN:</span> 200516</p>
+        </div>
+        
+        <div id="status" class="status info">Click the button to create admin account</div>
+        
+        <button id="seedBtn" onclick="seedAdmin()">Create Admin Account</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiaGgtNmcDjycQ4u4zwnT5qGQ-bumaGOE",
+            authDomain: "smartgrid-ph.firebaseapp.com",
+            projectId: "smartgrid-ph",
+            storageBucket: "smartgrid-ph.firebasestorage.app",
+            messagingSenderId: "886582403528",
+            appId: "1:886582403528:web:85068e95321e256963a0fd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Hash PIN function (same as used in auth)
+        function hashPin(pin) {
+            let hash = 0;
+            for (let i = 0; i < pin.length; i++) {
+                hash = ((hash << 5) - hash) + pin.charCodeAt(i);
+                hash = hash & hash;
+            }
+            return hash.toString(16);
+        }
+
+        window.seedAdmin = async function() {
+            const statusEl = document.getElementById('status');
+            const btn = document.getElementById('seedBtn');
+            
+            btn.disabled = true;
+            statusEl.className = 'status info';
+            statusEl.textContent = '🔄 Creating admin account...';
+
+            try {
+                const adminId = 'admin_smartgrid_ph';
+                const adminRef = doc(db, 'users', adminId);
+                
+                // Check if admin already exists
+                const existingAdmin = await getDoc(adminRef);
+                if (existingAdmin.exists()) {
+                    statusEl.className = 'status info';
+                    statusEl.textContent = '⚠️ Admin account already exists! Updating...';
+                }
+
+                // Create/Update admin account
+                await setDoc(adminRef, {
+                    email: 'smartphadmin@gmail.com',
+                    displayName: 'ADMIN',
+                    username: 'admin',
+                    phone: null,
+                    homeAddress: null,
+                    homeProvince: null,
+                    homeCity: null,
+                    homeBarangay: null,
+                    homeStreet: null,
+                    officeAddress: null,
+                    role: 'admin',
+                    pin: hashPin('200516'),
+                    password: 'admin@2005feb16', // Plain text for admin password verification
+                    pinEnabled: true,
+                    faceVerified: false,
+                    avatarUrl: 'https://api.dicebear.com/7.x/personas/svg?seed=Admin&backgroundColor=4facfe',
+                    avatarType: 'default',
+                    setupCompleted: true,
+                    createdAt: serverTimestamp(),
+                    lastLogin: serverTimestamp(),
+                    provider: 'custom',
+                    isSystemAdmin: true
+                });
+
+                statusEl.className = 'status success';
+                statusEl.innerHTML = '✅ Admin account created successfully!<br><br>You can now login with:<br>Username: <strong>admin</strong><br>PIN: <strong>200516</strong>';
+                
+            } catch (error) {
+                console.error('Error:', error);
+                statusEl.className = 'status error';
+                statusEl.textContent = '❌ Error: ' + error.message;
+                btn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>

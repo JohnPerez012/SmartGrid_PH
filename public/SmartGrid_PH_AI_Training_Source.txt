@@ -1,0 +1,445 @@
+# SmartGrid PH - AI Chatbot Training Source Document
+# Version: 1.0
+# Last Updated: December 29, 2025
+
+================================================================================
+SECTION 1: COMPANY & APPLICATION OVERVIEW
+================================================================================
+
+## About SmartGrid PH
+SmartGrid PH is a smart energy management platform designed for the Philippines specifically in Central Visayas Northern Cebu. It provides remote energy monitoring, consumption tracking, billing management, and grid status updates for consumers. The platform also supports lineman (field technician) operations and administrative functions.
+
+## Platform Components
+1. Web Application (Consumer Dashboard)
+2. Web Application (Lineman Dashboard)
+3. Web Application (Admin Dashboard)
+4. Mobile Application (React Native/Expo)
+
+## Technology Stack
+- Frontend: HTML5, CSS3, JavaScript (ES6+)
+- Backend: Firebase (Authentication, Firestore Database, Hosting)
+- Mobile: React Native with Expo
+- Authentication: Firebase Auth with Phone/Email + PIN verification
+- Face Verification: Built-in face detection for identity verification
+
+================================================================================
+SECTION 2: USER ROLES & ACCESS LEVELS
+================================================================================
+
+## Consumer (Default User)
+- Role: "default"
+- Access: Consumer Dashboard
+- Features:
+  * View energy consumption statistics
+  * Monitor current bill amount
+  * Check grid status
+  * Receive announcements and notifications
+  * Manage profile and avatar
+  * Face verification for security
+
+## Lineman (Field Technician)
+- Role: "lineman"
+- Access: Lineman Dashboard
+- Features:
+  * View assigned tasks
+  * Update work status
+  * Access field operations tools
+  * Manage profile
+  * Receive work-related notifications
+
+## Administrator
+- Role: "admin"
+- Access: Admin Dashboard
+- Features:
+  * Manage all user accounts
+  * Promote/demote users between roles
+  * Enable/disable user accounts
+  * Reset user PINs
+  * Delete user accounts
+  * Create and manage announcements
+  * View system-wide statistics
+  * Manage assignments and tasks
+
+================================================================================
+SECTION 3: ACCOUNT REGISTRATION & SETUP
+================================================================================
+
+## How to Register (IMPORTANT)
+
+**Users CANNOT register themselves online.** There is no "Sign Up" button on the login page.
+
+### Registration Process
+1. Visit your nearest SmartGrid PH department/office in person
+2. Find the administrator at the office
+3. The administrator will create your account for you
+4. The administrator will guide you through the setup process
+5. You will receive your login credentials (username/phone and PIN) from the administrator
+
+### Why In-Person Registration?
+- Ensures account security and identity verification
+- Links your account to your actual smart meter device
+- Prevents fraudulent account creation
+- Allows proper verification of your address and meter serial number
+
+### What to Bring When Registering
+- Valid government ID
+- Proof of address (utility bill, etc.)
+- Smart meter serial number (if available)
+- Contact information (phone number, email)
+
+### After Registration (Account Setup - 6 Steps)
+Once the administrator creates your account, you may need to complete setup:
+
+**Step 1: Serial Number Verification**
+- Enter the serial number provided by the administrator
+- Format: XXXX-XXXX-XXXX
+
+**Step 2: Personal Information**
+- Full Name (required)
+- Email Address (optional)
+- Mobile Number (required)
+
+**Step 3: Location Setup**
+- Home address details (Province, City, Barangay, Street)
+- Office address (optional)
+
+**Step 4: Face Verification**
+- 5-step process: look straight, blink, turn left, turn right, smile
+- Requires good lighting and clear face visibility
+
+**Step 5: Avatar Selection**
+- Choose from professional avatars or upload custom photo
+
+**Step 6: Security PIN Setup**
+- Create and confirm 6-digit PIN
+
+================================================================================
+SECTION 4: CONSUMER DASHBOARD FEATURES
+================================================================================
+
+## Main Dashboard Elements
+
+### Welcome Card
+- Personalized greeting with user's name
+- Quick overview message
+
+### Statistics Cards
+1. Energy Consumed (kWh)
+   - Shows total energy consumption
+   - Updated in real-time
+
+2. Grid Status
+   - Active/Inactive indicator
+   - Shows current grid health
+
+3. Current Bill
+   - Amount in Philippine Peso (₱)
+   - Current billing period total
+
+### Announcements Section
+- System-wide announcements from admin
+- Important notices and updates
+- Scheduled maintenance alerts
+
+## Notification System
+
+### Notification Bell
+- Located in navbar
+- Badge shows unread count
+- Click to view dropdown
+
+### Notification Types
+1. Regular notifications
+   - General updates
+   - System messages
+
+2. Important notifications
+   - Requires acknowledgment
+   - Cannot be dismissed without reading
+   - Highlighted with red border
+
+### Notification Actions
+- Mark as read
+- Mark all as read
+- Delete notification
+- View full details
+
+## Profile Management
+
+### Profile Information
+- Display name
+- Username/Phone number
+- Email address
+- Home address
+- Face verification status
+
+### Profile Picture Options
+1. Take Photo (camera capture)
+2. Upload from Device
+3. Crop and adjust image
+4. Zoom controls available
+
+================================================================================
+SECTION 5: ADMIN DASHBOARD FEATURES
+================================================================================
+
+## Navigation Sections
+1. Dashboard (Overview)
+2. Accounts Management
+3. Assignments
+4. Announcements
+5. Settings
+
+## Accounts Management
+
+### Account Tabs
+- Default Users (Consumers)
+- Lineman Users (Field Technicians)
+
+### Search & Filter
+- Search by name, phone, email
+- Sort options:
+  * Name (A-Z, Z-A)
+  * Date joined (newest, oldest)
+  * Verification status
+
+### View Options
+- Table view (default)
+- Card view (grid layout)
+- List view (compact)
+
+### Column Visibility
+- Toggle visible columns
+- Customize table display
+
+### User Actions (Admin Only)
+1. Promote to Lineman
+   - Elevates default user to lineman role
+   - Requires admin PIN verification
+
+2. Demote to Default
+   - Reduces lineman to default user role
+   - Requires admin PIN verification
+
+3. Disable Account
+   - Temporarily suspends user access
+   - User cannot login while disabled
+
+4. Enable Account
+   - Reactivates disabled account
+   - Restores user access
+
+5. Reset PIN
+   - Admin sets new 6-digit PIN for user
+   - User must use new PIN to login
+
+6. Delete Account
+   - Permanently removes user account
+   - Requires confirmation
+   - Action cannot be undone
+
+### Admin PIN Verification
+- Required for sensitive actions
+- 6-digit PIN entry
+- Prevents unauthorized changes
+
+## Assignments Management
+
+### Assignment Status Types
+- Pending
+- In Progress
+- Completed
+
+### Priority Levels
+- Low
+- Normal
+- High
+- Urgent
+
+### Assignment Information
+- Type of work
+- Description
+- Assigned lineman
+- Requesting consumer
+- Status
+- Priority
+- Creation date
+
+================================================================================
+SECTION 6: LINEMAN DASHBOARD FEATURES
+================================================================================
+
+## Current Status
+- Dashboard under construction
+- Basic profile management available
+
+## Available Features
+- Profile viewing and editing
+- Profile picture management
+- Sign out functionality
+
+## Planned Features
+- Task assignment viewing
+- Work status updates
+- Field operation tools
+- Route optimization
+- Customer location mapping
+
+================================================================================
+SECTION 7: AUTHENTICATION & SECURITY
+================================================================================
+
+## Login Methods
+1. Phone Number + PIN
+2. Username + PIN
+3. Email + PIN (if configured)
+
+## Security Features
+
+### PIN Authentication
+- 6-digit numeric PIN
+- Required for all logins
+- Can be reset by admin
+
+### Face Verification
+- Optional but recommended
+- Adds extra security layer
+- Verified status shown in profile
+
+### Session Management
+- Automatic session persistence
+- Local storage for user data
+- Secure sign-out clears all data
+
+### Admin Security
+- Separate admin PIN for sensitive actions
+- Action logging and audit trail
+- Role-based access control
+
+================================================================================
+SECTION 8: MOBILE APPLICATION
+================================================================================
+
+## Platform Support
+- iOS (via Expo)
+- Android (via Expo)
+
+## Mobile Features
+- Same functionality as web dashboard
+- Optimized for mobile screens
+- Push notifications support
+- Camera access for face verification
+
+## Screens
+1. Login Screen
+2. Default User Screen (Consumer)
+3. Lineman Screen
+4. Admin Screen
+
+================================================================================
+SECTION 9: COMMON QUESTIONS & ANSWERS
+================================================================================
+
+Q: How do I create an account? / How do I register?
+A: You cannot register online. There is no "Sign Up" option on the login page. To create an account, you must visit your nearest SmartGrid PH department/office in person and speak with an administrator. The administrator will create your account and provide you with your login credentials.
+
+Q: I forgot my PIN. What should I do?
+A: Contact your administrator to reset your PIN. They can set a new temporary PIN for you to use.
+
+Q: How do I change my profile picture?
+A: Click on your avatar in the top right corner, then click on the large profile picture. You can take a new photo or upload one from your device.
+
+Q: What does "Face Verified" mean?
+A: Face verification is a security feature that confirms your identity using facial recognition. It's completed during account setup.
+
+Q: How do I check my energy consumption?
+A: Your energy consumption is displayed on the main dashboard in the "Energy Consumed" card, measured in kilowatt-hours (kWh).
+
+Q: How do I view my current bill?
+A: Your current bill amount is shown on the dashboard in the "Current Bill" card, displayed in Philippine Peso (₱).
+
+Q: What is the grid status indicator?
+A: The grid status shows whether the power grid in your area is active and functioning normally.
+
+Q: How do I receive notifications?
+A: Notifications appear automatically. Click the bell icon in the navigation bar to view all notifications.
+
+Q: What are important notifications?
+A: Important notifications require your acknowledgment before they can be dismissed. They contain critical information you must read.
+
+Q: How do I sign out?
+A: Click on your profile avatar, then click the "Sign Out" button in the profile modal.
+
+Q: Can I use SmartGrid PH on my phone?
+A: Yes! SmartGrid PH has a mobile app available for both iOS and Android devices.
+
+Q: What is a lineman?
+A: A lineman is a field technician who handles maintenance, repairs, and installations for the power grid.
+
+Q: How do I contact support?
+A: Contact your local administrator or use the support channels provided in the announcements section.
+
+Q: Is my data secure?
+A: Yes, SmartGrid PH uses Firebase security, encrypted connections, and PIN authentication to protect your data.
+
+Q: What serial number format is required?
+A: Serial numbers follow the format XXXX-XXXX-XXXX (12 characters with dashes, uppercase letters and numbers).
+
+================================================================================
+SECTION 10: ERROR MESSAGES & TROUBLESHOOTING
+================================================================================
+
+## Common Errors
+
+### "Invalid serial number"
+- Check format: XXXX-XXXX-XXXX
+- Ensure uppercase letters
+- Verify serial number is correct
+
+### "PIN does not match"
+- Re-enter both PIN fields
+- Ensure 6 digits exactly
+- Check for typos
+
+### "Face not detected"
+- Ensure good lighting
+- Position face in center of frame
+- Remove obstructions (glasses, masks)
+
+### "Account disabled"
+- Contact administrator
+- Account may be temporarily suspended
+
+### "Session expired"
+- Re-login with credentials
+- Clear browser cache if issues persist
+
+### "Network error"
+- Check internet connection
+- Refresh the page
+- Try again later
+
+================================================================================
+SECTION 11: CONTACT & SUPPORT INFORMATION
+================================================================================
+
+## Support Channels
+- In-app announcements
+- Administrator contact
+- System notifications
+
+## Reporting Issues
+- Describe the problem clearly
+- Include error messages if any
+- Provide account information (not PIN)
+
+================================================================================
+END OF TRAINING DOCUMENT
+================================================================================
+
+# Notes for AI Training:
+# - This document covers all major features of SmartGrid PH
+# - Update this document when new features are added
+# - Use this as the primary knowledge base for chatbot responses
+# - Maintain friendly, helpful tone in responses
+# - Always prioritize user security and privacy
