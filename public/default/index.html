@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - SmartGrid PH</title>
+    <title>Dashboard - SmarTic</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="../shared/styles.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -59,6 +59,23 @@
             justify-content: center; padding: 0 4px;
         }
         
+        /* Notification Ringing Animation */
+        @keyframes ring {
+            0% { transform: rotate(0); }
+            10% { transform: rotate(15deg); }
+            20% { transform: rotate(-15deg); }
+            30% { transform: rotate(10deg); }
+            40% { transform: rotate(-10deg); }
+            50% { transform: rotate(5deg); }
+            60% { transform: rotate(-5deg); }
+            70% { transform: rotate(0); }
+            100% { transform: rotate(0); }
+        }
+        .notification-btn.has-unread .material-icons {
+            animation: ring 1.5s ease-in-out infinite;
+            transform-origin: 50% 0;
+        }
+        
         /* User Avatar */
         .user-avatar-btn {
             width: 48px; height: 48px; border-radius: 50%; overflow: hidden;
@@ -69,6 +86,115 @@
         .user-avatar-btn:hover { border-color: #4facfe; transform: scale(1.05); }
         .user-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
         .user-avatar-btn .material-icons { color: #4facfe; font-size: 24px; }
+        
+        /* Quick Actions Bar */
+        .quick-actions-bar {
+            display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+        }
+        .quick-action-btn {
+            display: flex; align-items: center; gap: 8px; padding: 12px 20px;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; color: rgba(255,255,255,0.8); cursor: pointer;
+            transition: all 0.3s ease; font-size: 14px; font-weight: 500;
+        }
+        .quick-action-btn:hover {
+            background: rgba(79,172,254,0.1); border-color: rgba(79,172,254,0.3);
+            color: #fff; transform: translateY(-2px);
+        }
+        .quick-action-btn .material-icons { font-size: 20px; color: #4facfe; }
+        
+        /* Greeting Animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .main-content { animation: fadeInUp 0.5s ease; }
+
+        /* Receipt Download Section */
+        .receipt-download-card {
+            margin-bottom: 24px;
+        }
+        .receipt-download-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 16px 0;
+        }
+        .receipt-select-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .receipt-select-wrapper label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+        }
+        .receipt-select-wrapper select {
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .receipt-select-wrapper select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        .receipt-select-wrapper select option {
+            background: #1a1a3a;
+            color: #fff;
+            padding: 8px;
+        }
+        .receipt-select-wrapper select option:checked {
+            background: #4facfe;
+            color: #fff;
+        }
+        .receipt-preview-info {
+            background: rgba(79,172,254,0.05);
+            border: 1px solid rgba(79,172,254,0.15);
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+        }
+        .receipt-preview-info.active {
+            display: block;
+        }
+        .receipt-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .receipt-info-row:last-child {
+            border-bottom: none;
+        }
+        .receipt-info-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 13px;
+        }
+        .receipt-info-value {
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-download-receipt {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .btn-download-receipt:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-download-receipt .material-icons {
+            font-size: 20px;
+        }
 </style>
 </head>
 <body>
@@ -77,8 +203,8 @@
         <div class="header">
             <div class="header-left">
                 <div>
-                    <div class="header-title"><span class="material-icons icon-lg" style="color:#4facfe">bolt</span> SmartGrid PH</div>
-                    <div class="header-subtitle">Welcome back, <span id="userName">User</span></div>
+                    <div class="header-title"><span class="material-icons icon-lg" style="color:#4facfe">bolt</span> SmarTic</div>
+                    <div class="header-subtitle"><span id="greeting">Welcome back</span>, <span id="userName">User</span></div>
                 </div>
             </div>
             <div class="header-right">
@@ -90,6 +216,18 @@
                     <span class="material-icons">person</span>
                 </div>
             </div>
+        </div>
+
+        <!-- Quick Actions Bar -->
+        <div class="quick-actions-bar">
+            <button class="quick-action-btn" onclick="openServiceRequestModal()">
+                <span class="material-icons">support_agent</span>
+                <span>Request Service</span>
+            </button>
+            <button class="quick-action-btn" onclick="switchTab('consumption')">
+                <span class="material-icons">bar_chart</span>
+                <span>View Usage</span>
+            </button>
         </div>
 
         <!-- User Menu Dropdown -->
@@ -122,11 +260,11 @@
                 </div>
                 <div class="stat-tooltip" id="consumedTooltip"></div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card clickable" onclick="openCalculatorModal()" title="Click to open kWh Calculator">
                 <div class="stat-icon" style="background:rgba(251,191,36,0.2)"><span class="material-icons" style="color:#fbbf24">payments</span></div>
                 <div class="stat-info">
                     <div class="stat-value" id="currentBill"><span class="skeleton skeleton-text"></span></div>
-                    <div class="stat-label">Current Bill</div>
+                    <div class="stat-label">Current Bill <span class="material-icons" style="font-size:12px;vertical-align:middle;opacity:0.5">calculate</span></div>
                 </div>
             </div>
             <div class="stat-card">
@@ -136,11 +274,26 @@
                     <div class="stat-label">Grid Status</div>
                 </div>
             </div>
-            <div class="stat-card clickable" onclick="requestReading()">
-                <div class="stat-icon" style="background:rgba(167,139,250,0.2)"><span class="material-icons" style="color:#a78bfa">speed</span></div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(167,139,250,0.2)"><span class="material-icons" style="color:#a78bfa">calendar_month</span></div>
                 <div class="stat-info">
-                    <div class="stat-value" id="readingStatus"><span class="skeleton skeleton-text"></span></div>
-                    <div class="stat-label" id="readingLabel">Meter Reading</div>
+                    <div class="stat-value" id="scheduleDisplay"><span class="skeleton skeleton-text"></span></div>
+                    <div class="stat-label">Reading / Billing Day</div>
+                </div>
+                <div class="stat-tooltip" id="scheduleTooltip">
+                    <div class="stat-tooltip-title">Monthly Schedule</div>
+                    <div class="stat-tooltip-row">
+                        <span class="stat-tooltip-label">Reading Day</span>
+                        <span class="stat-tooltip-value" id="tooltipReadingDay">-</span>
+                    </div>
+                    <div class="stat-tooltip-row">
+                        <span class="stat-tooltip-label">Billing Day</span>
+                        <span class="stat-tooltip-value" id="tooltipBillingDay">-</span>
+                    </div>
+                    <div class="stat-tooltip-divider"></div>
+                    <div class="stat-tooltip-row">
+                        <span class="stat-tooltip-label" style="font-size:11px;color:rgba(255,255,255,0.4)">Meter is read first, then bill is generated</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -155,6 +308,9 @@
             </button>
             <button class="tab-btn" data-tab="billing" onclick="switchTab('billing')">
                 <span class="material-icons">receipt</span> Billing
+            </button>
+            <button class="tab-btn" data-tab="requests" onclick="switchTab('requests')">
+                <span class="material-icons">support_agent</span> My Requests
             </button>
             <button class="tab-btn" data-tab="announcements" onclick="switchTab('announcements')">
                 <span class="material-icons">campaign</span> Announcements
@@ -287,6 +443,38 @@
                 </div>
             </div>
 
+            <!-- Download Receipt Section -->
+            <div class="card receipt-download-card">
+                <div class="card-header-row">
+                    <h3><span class="material-icons">receipt_long</span> Download Receipt</h3>
+                </div>
+                <div class="receipt-download-content">
+                    <div class="receipt-select-wrapper">
+                        <label>Select Billing Period</label>
+                        <select id="receiptPeriodSelect" class="filter-select">
+                            <option value="">-- Select a reading --</option>
+                        </select>
+                    </div>
+                    <div class="receipt-preview-info" id="receiptPreviewInfo">
+                        <div class="receipt-info-row">
+                            <span class="receipt-info-label">kWh Used:</span>
+                            <span class="receipt-info-value" id="receiptKwhUsed">-</span>
+                        </div>
+                        <div class="receipt-info-row">
+                            <span class="receipt-info-label">Amount Due:</span>
+                            <span class="receipt-info-value" id="receiptAmountDue">-</span>
+                        </div>
+                        <div class="receipt-info-row">
+                            <span class="receipt-info-label">Reading Date:</span>
+                            <span class="receipt-info-value" id="receiptReadingDate">-</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-download-receipt" id="downloadReceiptBtn" onclick="downloadReceipt()" disabled>
+                        <span class="material-icons">download</span> Download Receipt
+                    </button>
+                </div>
+            </div>
+
             <div class="card chart-card-large">
                 <div class="card-header-row">
                     <h3><span class="material-icons">trending_up</span> Rate History</h3>
@@ -312,6 +500,22 @@
                         <span class="chart-stat-label">Average</span>
                         <span class="chart-stat-value avg" id="rateStatAvg"><span class="skeleton skeleton-text"></span></span>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Requests Tab -->
+        <div class="tab-content" id="tab-requests">
+            <div class="section-header">
+                <h2><span class="material-icons">support_agent</span> My Service Requests</h2>
+                <button class="btn btn-primary" onclick="openServiceRequestModal()">
+                    <span class="material-icons icon-sm">add</span> New Request
+                </button>
+            </div>
+            <div class="requests-list" id="serviceRequestsList">
+                <div class="empty-state-sm">
+                    <span class="material-icons">inbox</span>
+                    <p>No service requests yet</p>
                 </div>
             </div>
         </div>
@@ -389,14 +593,7 @@
                         <span class="material-icons">location_on</span>
                         <div>
                             <label>Location</label>
-                            <span id="profileLocation">-</span>
-                        </div>
-                    </div>
-                    <div class="profile-info-item">
-                        <span class="material-icons">verified</span>
-                        <div>
-                            <label>Face Verified</label>
-                            <span id="profileVerified">-</span>
+                            <span id="profileLocation" class="profile-location-link">-</span>
                         </div>
                     </div>
                 </div>
@@ -423,26 +620,189 @@
         </div>
     </div>
 
-    <!-- Reading Request Modal -->
-    <div class="modal" id="readingModal">
-        <div class="modal-content" style="max-width:400px">
+    <!-- kWh Calculator Modal -->
+    <div class="modal" id="calculatorModal">
+        <div class="modal-content" style="max-width:420px">
             <div class="modal-header">
-                <h3><span class="material-icons">speed</span> Request Meter Reading</h3>
-                <button class="icon-btn" onclick="closeReadingModal()"><span class="material-icons">close</span></button>
+                <h3><span class="material-icons">calculate</span> kWh Bill Calculator</h3>
+                <button class="icon-btn" onclick="closeCalculatorModal()"><span class="material-icons">close</span></button>
             </div>
-            <div class="reading-modal-body">
-                <p>A lineman will be assigned to read your meter. You will be notified once the reading is complete.</p>
-                <div class="reading-info">
-                    <div class="reading-info-item">
-                        <span class="material-icons">location_on</span>
-                        <span id="readingAddress">Your registered address</span>
+            <div class="calculator-body">
+                <div class="calc-rate-info">
+                    <div class="calc-rate-item">
+                        <span class="calc-rate-label">Current Rate</span>
+                        <span class="calc-rate-value" id="calcCurrentRate">₱0.0000/kWh</span>
+                    </div>
+                    <div class="calc-rate-item">
+                        <span class="calc-rate-label">Fixed Monthly</span>
+                        <span class="calc-rate-value" id="calcFixedCharge">₱0.00</span>
                     </div>
                 </div>
+                <div class="calc-input-section">
+                    <label>Enter kWh Consumption</label>
+                    <div class="calc-input-wrapper">
+                        <input type="number" id="calcKwhInput" placeholder="0" min="0" step="0.01" oninput="calculateBill()">
+                        <span class="calc-input-unit">kWh</span>
+                    </div>
+                </div>
+                <div class="calc-result">
+                    <div class="calc-result-label">Estimated Bill</div>
+                    <div class="calc-result-value" id="calcResultValue">₱0.00</div>
+                    <div class="calc-result-breakdown" id="calcBreakdown">
+                        <span>(<span id="calcKwhCost">₱0.00</span> usage + <span id="calcFixedCost">₱0.00</span> fixed)</span>
+                    </div>
+                </div>
+                <div class="calc-quick-buttons">
+                    <button class="calc-quick-btn" onclick="setCalcKwh(50)">50 kWh</button>
+                    <button class="calc-quick-btn" onclick="setCalcKwh(100)">100 kWh</button>
+                    <button class="calc-quick-btn" onclick="setCalcKwh(150)">150 kWh</button>
+                    <button class="calc-quick-btn" onclick="setCalcKwh(200)">200 kWh</button>
+                    <button class="calc-quick-btn" onclick="setCalcKwh(300)">300 kWh</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Request Modal -->
+    <div class="modal" id="serviceRequestModal">
+        <div class="modal-content" style="max-width:500px">
+            <div class="modal-header">
+                <h3><span class="material-icons">support_agent</span> Request Service</h3>
+                <button class="icon-btn" onclick="closeServiceRequestModal()"><span class="material-icons">close</span></button>
+            </div>
+            <div class="service-request-body">
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <div class="service-type-grid">
+                        <div class="service-type-option" data-type="repair" onclick="selectServiceType('repair')">
+                            <span class="material-icons">build</span>
+                            <span>Repair</span>
+                        </div>
+                        <div class="service-type-option" data-type="inspection" onclick="selectServiceType('inspection')">
+                            <span class="material-icons">search</span>
+                            <span>Inspection</span>
+                        </div>
+                        <div class="service-type-option" data-type="installation" onclick="selectServiceType('installation')">
+                            <span class="material-icons">flash_on</span>
+                            <span>Installation</span>
+                        </div>
+                        <div class="service-type-option" data-type="maintenance" onclick="selectServiceType('maintenance')">
+                            <span class="material-icons">handyman</span>
+                            <span>Maintenance</span>
+                        </div>
+                        <div class="service-type-option" data-type="report" onclick="selectServiceType('report')">
+                            <span class="material-icons">report_problem</span>
+                            <span>Report Issue</span>
+                        </div>
+                        <div class="service-type-option" data-type="other" onclick="selectServiceType('other')">
+                            <span class="material-icons">more_horiz</span>
+                            <span>Other</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <div class="priority-options">
+                        <div class="priority-option" data-priority="normal" onclick="selectPriority('normal')">
+                            <span class="priority-dot normal"></span> Normal
+                        </div>
+                        <div class="priority-option" data-priority="high" onclick="selectPriority('high')">
+                            <span class="priority-dot high"></span> High
+                        </div>
+                        <div class="priority-option selected" data-priority="urgent" onclick="selectPriority('urgent')">
+                            <span class="priority-dot urgent"></span> Urgent
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Subject / Title</label>
+                    <input type="text" id="serviceSubject" placeholder="Brief description of your request" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="serviceDescription" rows="4" placeholder="Please describe your issue or request in detail..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label><span class="material-icons icon-sm">location_on</span> Your Location</label>
+                    <div class="location-display" id="serviceLocation">Your registered address</div>
+                </div>
+                <div class="service-error" id="serviceError"></div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeReadingModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="submitReadingRequest()">
+                <button class="btn btn-secondary" onclick="closeServiceRequestModal()">Cancel</button>
+                <button class="btn btn-primary" id="submitServiceBtn" onclick="submitServiceRequest()">
                     <span class="material-icons icon-sm">send</span> Submit Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Service Request Modal -->
+    <div class="modal" id="editRequestModal">
+        <div class="modal-content" style="max-width:500px">
+            <div class="modal-header">
+                <h3><span class="material-icons">edit</span> Edit Request</h3>
+                <button class="icon-btn" onclick="closeEditRequestModal()"><span class="material-icons">close</span></button>
+            </div>
+            <div class="service-request-body">
+                <input type="hidden" id="editRequestId">
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <div class="service-type-grid">
+                        <div class="service-type-option" data-type="repair" onclick="selectEditServiceType('repair')">
+                            <span class="material-icons">build</span>
+                            <span>Repair</span>
+                        </div>
+                        <div class="service-type-option" data-type="inspection" onclick="selectEditServiceType('inspection')">
+                            <span class="material-icons">search</span>
+                            <span>Inspection</span>
+                        </div>
+                        <div class="service-type-option" data-type="installation" onclick="selectEditServiceType('installation')">
+                            <span class="material-icons">flash_on</span>
+                            <span>Installation</span>
+                        </div>
+                        <div class="service-type-option" data-type="maintenance" onclick="selectEditServiceType('maintenance')">
+                            <span class="material-icons">handyman</span>
+                            <span>Maintenance</span>
+                        </div>
+                        <div class="service-type-option" data-type="report" onclick="selectEditServiceType('report')">
+                            <span class="material-icons">report_problem</span>
+                            <span>Report Issue</span>
+                        </div>
+                        <div class="service-type-option" data-type="other" onclick="selectEditServiceType('other')">
+                            <span class="material-icons">more_horiz</span>
+                            <span>Other</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <div class="priority-options">
+                        <div class="priority-option" data-priority="normal" onclick="selectEditPriority('normal')">
+                            <span class="priority-dot normal"></span> Normal
+                        </div>
+                        <div class="priority-option" data-priority="high" onclick="selectEditPriority('high')">
+                            <span class="priority-dot high"></span> High
+                        </div>
+                        <div class="priority-option" data-priority="urgent" onclick="selectEditPriority('urgent')">
+                            <span class="priority-dot urgent"></span> Urgent
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Subject / Title</label>
+                    <input type="text" id="editServiceSubject" placeholder="Brief description of your request" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="editServiceDescription" rows="4" placeholder="Please describe your issue or request in detail..."></textarea>
+                </div>
+                <div class="service-error" id="editServiceError"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditRequestModal()">Cancel</button>
+                <button class="btn btn-primary" id="updateServiceBtn" onclick="updateServiceRequest()">
+                    <span class="material-icons icon-sm">save</span> Save Changes
                 </button>
             </div>
         </div>
@@ -468,6 +828,37 @@
                 <button class="btn btn-primary" onclick="closeAnnouncementsModal()">
                     <span class="material-icons icon-sm">check</span> Got it
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lineman Profile Modal -->
+    <div class="modal" id="linemanProfileModal">
+        <div class="modal-content" style="max-width:400px">
+            <div class="modal-header">
+                <h3><span class="material-icons">engineering</span> Lineman Profile</h3>
+                <button class="icon-btn" onclick="closeLinemanProfileModal()"><span class="material-icons">close</span></button>
+            </div>
+            <div class="lineman-profile-body">
+                <div class="lineman-profile-avatar">
+                    <img id="linemanProfileAvatar" src="" alt="Lineman">
+                </div>
+                <div class="lineman-profile-name" id="linemanProfileName">-</div>
+                <div class="lineman-profile-role">Assigned Lineman</div>
+                <div class="lineman-profile-info">
+                    <div class="lineman-info-item">
+                        <span class="material-icons">phone</span>
+                        <div>
+                            <label>Contact Number</label>
+                            <a id="linemanProfilePhone" href="tel:" class="lineman-phone-link">-</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="lineman-profile-actions">
+                    <a id="linemanCallBtn" href="tel:" class="btn btn-primary">
+                        <span class="material-icons icon-sm">call</span> Call Lineman
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -513,13 +904,15 @@
             background: rgba(15,15,35,0.98); border: 1px solid rgba(79,172,254,0.3);
             border-radius: 12px; padding: 12px 16px; min-width: 220px;
             opacity: 0; visibility: hidden; transition: all 0.3s ease;
-            z-index: 100; pointer-events: none; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            z-index: 1000; pointer-events: none; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
             margin-top: 8px;
         }
         .stat-tooltip::before {
             content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
             border: 8px solid transparent; border-bottom-color: rgba(79,172,254,0.3);
         }
+        .stat-card { position: relative; z-index: 1; }
+        .stat-card:hover { z-index: 100; }
         .stat-card:hover .stat-tooltip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
         .stat-tooltip-title { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 8px; }
         .stat-tooltip-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -659,8 +1052,58 @@
             border-radius: 6px; border: 1px solid rgba(249,115,22,0.2);
         }
         .notification-deletion-notice .material-icons { font-size: 14px; }
-        .notification-title { font-weight: 500; color: #fff; margin-bottom: 4px; font-size: 14px; }
+        .notification-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .notification-title { font-weight: 500; color: #fff; margin-bottom: 4px; font-size: 14px; flex: 1; }
+        .notif-delete-btn {
+            width: 24px; height: 24px; border-radius: 6px; border: none;
+            background: transparent; color: rgba(255,255,255,0.4); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .notif-delete-btn:hover { background: rgba(239,68,68,0.2); color: #ef4444; }
+        .notif-delete-btn .material-icons { font-size: 16px; }
         .notification-message { color: rgba(255,255,255,0.6); font-size: 13px; margin-bottom: 6px; white-space: pre-wrap; word-wrap: break-word; }
+        .notif-lineman-link {
+            display: inline-flex; align-items: center; gap: 4px; margin-top: 8px;
+            padding: 6px 12px; background: rgba(251,191,36,0.15); border-radius: 8px;
+            color: #fbbf24; font-size: 12px; cursor: pointer; transition: all 0.2s;
+        }
+        .notif-lineman-link:hover { background: rgba(251,191,36,0.25); }
+        
+        /* Lineman Profile Modal */
+        .lineman-profile-body { text-align: center; padding: 20px; }
+        .lineman-profile-avatar {
+            width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 16px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            border: 3px solid rgba(251,191,36,0.3);
+        }
+        .lineman-profile-avatar img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .lineman-profile-name { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .lineman-profile-role {
+            font-size: 13px; color: #fbbf24; margin-bottom: 20px;
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 12px; background: rgba(251,191,36,0.15); border-radius: 20px;
+        }
+        .lineman-profile-info {
+            background: rgba(255,255,255,0.03); border-radius: 12px;
+            padding: 16px; margin-bottom: 20px; text-align: left;
+        }
+        .lineman-info-item {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .lineman-info-item .material-icons { color: #fbbf24; font-size: 22px; }
+        .lineman-info-item label { font-size: 11px; color: rgba(255,255,255,0.5); display: block; }
+        .lineman-phone-link {
+            color: #fff; font-size: 15px; font-weight: 500; text-decoration: none;
+            transition: color 0.2s;
+        }
+        .lineman-phone-link:hover { color: #fbbf24; }
+        .lineman-profile-actions { display: flex; gap: 12px; justify-content: center; }
+        .lineman-profile-actions .btn { flex: 1; max-width: 200px; }
+        
         .notification-time { color: rgba(255,255,255,0.4); font-size: 11px; }
         .edited-tag { font-size: 11px; color: #4facfe; font-weight: 400; margin-left: 6px; }
 
@@ -674,13 +1117,14 @@
         .modal-content {
             background: #0f0f23; border-radius: 20px; width: 100%; max-width: 500px;
             border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+            max-height: 90vh; display: flex; flex-direction: column;
         }
         .modal-header {
             padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
-            display: flex; justify-content: space-between; align-items: center;
+            display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
         }
         .modal-header h3 { color: #fff; margin: 0; display: flex; align-items: center; gap: 8px; }
-        .modal-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 12px; justify-content: flex-end; }
+        .modal-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 12px; justify-content: flex-end; flex-shrink: 0; }
         
         /* Profile Modal */
         .profile-modal-body { padding: 24px; }
@@ -702,6 +1146,14 @@
         .profile-info-item .material-icons { color: #4facfe; font-size: 24px; }
         .profile-info-item label { font-size: 12px; color: rgba(255,255,255,0.5); display: block; }
         .profile-info-item span:not(.material-icons) { color: #fff; font-size: 14px; }
+        .profile-location-link.clickable { 
+            color: #4facfe; cursor: pointer; text-decoration: underline; 
+            transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .profile-location-link.clickable:hover { color: #00f2fe; }
+        .profile-location-link.clickable::after { 
+            content: 'open_in_new'; font-family: 'Material Icons'; font-size: 14px; 
+        }
         
         /* Important Modal */
         .important-modal { border: 2px solid rgba(239,68,68,0.5); max-width: 450px; max-height: 90vh; display: flex; flex-direction: column; }
@@ -717,6 +1169,47 @@
         .important-meta { font-size: 12px; color: rgba(255,255,255,0.4); }
         .important-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; }
         .important-footer .btn { width: 100%; }
+
+        /* Calculator Modal */
+        .calculator-body { padding: 24px; }
+        .calc-rate-info {
+            display: flex; gap: 12px; margin-bottom: 20px;
+        }
+        .calc-rate-item {
+            flex: 1; padding: 12px; background: rgba(79,172,254,0.1);
+            border-radius: 10px; text-align: center;
+        }
+        .calc-rate-label { font-size: 11px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 4px; }
+        .calc-rate-value { font-size: 14px; font-weight: 600; color: #4facfe; }
+        .calc-input-section { margin-bottom: 20px; }
+        .calc-input-section label { font-size: 13px; color: rgba(255,255,255,0.7); display: block; margin-bottom: 8px; }
+        .calc-input-wrapper {
+            display: flex; align-items: center; background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; overflow: hidden;
+        }
+        .calc-input-wrapper input {
+            flex: 1; padding: 16px; background: transparent; border: none;
+            color: #fff; font-size: 24px; font-weight: 600; text-align: center; outline: none;
+        }
+        .calc-input-wrapper input::placeholder { color: rgba(255,255,255,0.3); }
+        .calc-input-unit { padding: 16px; color: rgba(255,255,255,0.5); font-size: 14px; background: rgba(255,255,255,0.03); }
+        .calc-result {
+            background: linear-gradient(135deg, rgba(52,211,153,0.15), rgba(79,172,254,0.15));
+            border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px;
+            border: 1px solid rgba(52,211,153,0.2);
+        }
+        .calc-result-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+        .calc-result-value { font-size: 36px; font-weight: 700; color: #34d399; }
+        .calc-result-breakdown { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+        .calc-quick-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        .calc-quick-btn {
+            flex: 1; min-width: 70px; padding: 10px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+            color: rgba(255,255,255,0.7); font-size: 12px; cursor: pointer; transition: all 0.2s;
+        }
+        .calc-quick-btn:hover { background: rgba(79,172,254,0.15); border-color: #4facfe; color: #fff; }
+        .stat-card.clickable { cursor: pointer; transition: all 0.2s; }
+        .stat-card.clickable:hover { transform: translateY(-2px); border-color: rgba(251,191,36,0.4); }
         
         /* Reading Modal */
         .reading-modal-body { padding: 24px; }
@@ -831,37 +1324,211 @@
         .empty-state-sm .material-icons { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
         .empty-state-sm p { margin: 0; font-size: 13px; }
         
-        /* Toast */
+        /* Toast - Neon Glow Style */
         .toast {
-            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
-            padding: 14px 24px; border-radius: 10px; background: #1a1a3a;
-            color: #fff; font-size: 14px; z-index: 3000; opacity: 0;
-            transition: all 0.3s ease; display: flex; align-items: center; gap: 10px;
-            border: 1px solid rgba(255,255,255,0.1);
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translateX(-50%) scale(0.3) rotate(-15deg);
+            padding: 14px 24px; border-radius: 12px;
+            color: #fff; font-size: 14px; z-index: 10000; opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+            display: flex; align-items: center; gap: 10px;
+            overflow: hidden;
         }
-        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-        .toast.success { border-color: rgba(52,211,153,0.5); }
-        .toast.error { border-color: rgba(239,68,68,0.5); }
+        .toast.show { transform: translateX(-50%) scale(1) rotate(0deg); opacity: 1; }
+        .toast.success {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #34d399;
+            box-shadow: 0 0 20px rgba(52,211,153,0.4), 0 0 40px rgba(52,211,153,0.2);
+        }
+        .toast.success .material-icons { color: #34d399; text-shadow: 0 0 10px #34d399; }
+        .toast.success .toast-progress { background: #34d399; box-shadow: 0 0 15px #34d399, 0 0 30px #34d399; }
+        .toast.error {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #ef4444;
+            box-shadow: 0 0 20px rgba(239,68,68,0.4), 0 0 40px rgba(239,68,68,0.2);
+        }
+        .toast.error .material-icons { color: #ef4444; text-shadow: 0 0 10px #ef4444; }
+        .toast.error .toast-progress { background: #ef4444; box-shadow: 0 0 15px #ef4444, 0 0 30px #ef4444; }
+        .toast.info {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #4facfe;
+            box-shadow: 0 0 20px rgba(79,172,254,0.4), 0 0 40px rgba(79,172,254,0.2);
+        }
+        .toast.info .material-icons { color: #4facfe; text-shadow: 0 0 10px #4facfe; }
+        .toast.info .toast-progress { background: #4facfe; box-shadow: 0 0 15px #4facfe, 0 0 30px #4facfe; }
+        .toast.warning {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #fbbf24;
+            box-shadow: 0 0 20px rgba(251,191,36,0.4), 0 0 40px rgba(251,191,36,0.2);
+        }
+        .toast.warning .material-icons { color: #fbbf24; text-shadow: 0 0 10px #fbbf24; }
+        .toast.warning .toast-progress { background: #fbbf24; box-shadow: 0 0 15px #fbbf24, 0 0 30px #fbbf24; }
+        .toast-progress {
+            position: absolute; bottom: 0; left: 0; height: 2px; width: 100%;
+            animation: toastProgress 3s linear forwards;
+        }
+        @keyframes toastProgress { from { width: 100%; } to { width: 0%; } }
         
         /* Responsive */
         @media (max-width: 1024px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .stat-card { padding: 14px; gap: 12px; }
+            .stat-icon { width: 44px; height: 44px; }
+            .stat-icon .material-icons { font-size: 22px; }
+            .stat-value { font-size: 20px; }
+            .stat-label { font-size: 11px; }
             .dashboard-grid { grid-template-columns: 1fr; }
             .quick-stats-card { grid-column: span 1; }
             .quick-stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
-        @media (max-width: 768px) {
-            .stats-grid { grid-template-columns: 1fr; }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+            .stat-card { padding: 12px; gap: 8px; flex-direction: column; text-align: center; }
+            .stat-icon { width: 40px; height: 40px; }
+            .stat-icon .material-icons { font-size: 20px; }
+            .stat-value { font-size: 18px; }
+            .stat-label { font-size: 10px; }
+            .stat-info { text-align: center; }
+            .tab-nav { flex-wrap: wrap; gap: 6px; }
+            .tab-btn { padding: 10px 14px; font-size: 12px; }
+            .notifications-panel { width: 100%; right: -100%; }
+            .billing-cards-grid { grid-template-columns: 1fr; }
+            .chart-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) and (min-width: 481px) {
             .tab-nav { flex-wrap: wrap; }
             .notifications-panel { width: 100%; right: -100%; }
             .billing-cards-grid { grid-template-columns: 1fr; }
             .chart-stats { grid-template-columns: repeat(2, 1fr); }
         }
+
+        /* Service Request Styles */
+        .service-request-body { padding: 24px; overflow-y: auto; flex: 1; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 12px 14px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            color: #fff; font-size: 14px; transition: all 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none; border-color: #4facfe; background: rgba(79,172,254,0.1);
+        }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .service-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .service-type-option {
+            padding: 14px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); cursor: pointer; text-align: center;
+            transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px;
+        }
+        .service-type-option:hover { border-color: rgba(79,172,254,0.3); background: rgba(79,172,254,0.05); }
+        .service-type-option.selected { border-color: #4facfe; background: rgba(79,172,254,0.15); }
+        .service-type-option .material-icons { font-size: 24px; color: rgba(255,255,255,0.6); }
+        .service-type-option.selected .material-icons { color: #4facfe; }
+        .service-type-option span:last-child { font-size: 12px; color: rgba(255,255,255,0.7); }
+        .service-type-option.selected span:last-child { color: #4facfe; }
+        .priority-options { display: flex; gap: 12px; }
+        .priority-option {
+            flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); cursor: pointer; text-align: center;
+            font-size: 13px; color: rgba(255,255,255,0.7); transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .priority-option:hover { border-color: rgba(255,255,255,0.2); }
+        .priority-option.selected { border-color: #4facfe; background: rgba(79,172,254,0.1); color: #fff; }
+        .priority-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .priority-dot.normal { background: #4facfe; }
+        .priority-dot.high { background: #fbbf24; }
+        .priority-dot.urgent { background: #ef4444; }
+        .location-display {
+            padding: 12px 14px; background: rgba(255,255,255,0.03); border-radius: 10px;
+            color: rgba(255,255,255,0.7); font-size: 14px; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .service-error { color: #ef4444; font-size: 13px; margin-top: 8px; }
+
+        /* Service Requests List */
+        .requests-list { display: flex; flex-direction: column; gap: 12px; }
+        .request-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; padding: 18px; transition: all 0.2s;
+        }
+        .request-card:hover { border-color: rgba(79,172,254,0.2); transform: translateX(4px); }
+        .request-card.pending { border-left: 4px solid #fbbf24; }
+        .request-card.approved { border-left: 4px solid #4facfe; }
+        .request-card.in-progress { border-left: 4px solid #a78bfa; background: rgba(167,139,250,0.03); }
+        .request-card.completed { border-left: 4px solid #34d399; background: rgba(52,211,153,0.03); }
+        .request-card.rejected { border-left: 4px solid #ef4444; opacity: 0.7; }
+        .request-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .request-title { font-weight: 600; color: #fff; font-size: 15px; margin-bottom: 4px; }
+        .request-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .request-type {
+            display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+            border-radius: 6px; font-size: 11px; background: rgba(79,172,254,0.15); color: #4facfe;
+        }
+        .request-type.repair { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .request-type.inspection { background: rgba(79,172,254,0.15); color: #4facfe; }
+        .request-type.installation { background: rgba(52,211,153,0.15); color: #34d399; }
+        .request-type.maintenance { background: rgba(167,139,250,0.15); color: #a78bfa; }
+        .request-type.report { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .request-type.other { background: rgba(156,163,175,0.15); color: #9ca3af; }
+        .request-priority {
+            padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase;
+        }
+        .request-priority.normal { background: rgba(79,172,254,0.15); color: #4facfe; }
+        .request-priority.high { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .request-priority.urgent { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .request-status {
+            padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 500;
+        }
+        .request-status.pending { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .request-status.approved { background: rgba(79,172,254,0.15); color: #4facfe; }
+        .request-status.in-progress { 
+            background: rgba(167,139,250,0.15); color: #a78bfa;
+            position: relative; overflow: hidden;
+        }
+        .request-status.in-progress::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(167,139,250,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        .request-status.completed { 
+            background: rgba(52,211,153,0.15); color: #34d399;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .request-status.rejected { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .request-description { color: rgba(255,255,255,0.6); font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+        .request-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(255,255,255,0.4); }
+        .request-footer span { display: flex; align-items: center; gap: 4px; }
+        .empty-state-sm { text-align: center; padding: 40px 20px; color: rgba(255,255,255,0.4); }
+        .empty-state-sm .material-icons { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+        .empty-state-sm p { margin: 0; }
+        .edit-request-btn {
+            width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .edit-request-btn:hover { background: rgba(79,172,254,0.15); border-color: #4facfe; color: #4facfe; }
+        .edit-request-btn .material-icons { font-size: 16px; }
     </style>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
         import { getFirestore, doc, getDoc, getDocs, updateDoc, addDoc, collection, query, where, orderBy, onSnapshot, serverTimestamp, limit } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+        
+        // Dynamic import for receipt generator to prevent blocking if it fails
+        let generateReceipt = null;
+        let loadChargesFromFirestore = null;
+        try {
+            const receiptModule = await import('/default/receipt-generator.js');
+            generateReceipt = receiptModule.generateReceipt;
+            loadChargesFromFirestore = receiptModule.loadChargesFromFirestore;
+        } catch (err) {
+            console.warn('Receipt generator module failed to load:', err);
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyBiaGgtNmcDjycQ4u4zwnT5qGQ-bumaGOE",
@@ -880,12 +1547,17 @@
         let notifications = [];
         let consumptionHistory = [];
         let rateHistory = [];
-        let pendingReadingRequest = null;
+        let serviceRequests = [];
         let currentImportantNotif = null;
         let recentConsumptionChart = null;
+        let readingDay = 1;
+        let billingDay = 5;
         let consumptionHistoryChart = null;
         let rateHistoryChart = null;
         let currentKwhRate = 0; // Store current rate for cost calculations
+        let currentFixedMonthlyCharge = 0; // Store fixed monthly charge
+        let selectedServiceType = null;
+        let selectedServicePriority = 'normal';
         
         // Check auth on load - use localStorage since login is PIN-based
         const storedUserId = localStorage.getItem('smartgrid_user_id');
@@ -903,7 +1575,7 @@
                 const userDocRef = doc(db, 'users', userId);
                 const userDocSnap = await getDoc(userDocRef);
                 if (!userDocSnap.exists()) {
-                    showToast('User not found', 'error');
+                    showToast('User not found', 'error', 3500);
                     localStorage.removeItem('smartgrid_user_id');
                     localStorage.removeItem('smartgrid_user_role');
                     window.location.href = '../index.html';
@@ -919,7 +1591,7 @@
                 }
                 
                 if (userData.disabled) {
-                    showToast('Your account has been disabled.', 'error');
+                    showToast('Your account has been disabled.', 'error', 5000);
                     localStorage.removeItem('smartgrid_user_id');
                     localStorage.removeItem('smartgrid_user_role');
                     setTimeout(() => window.location.href = '../index.html', 1500);
@@ -928,7 +1600,7 @@
                 
                 // Check if setup is completed
                 if (!userData.setupCompleted) {
-                    showToast('Please complete your profile setup first.', 'info');
+                    showToast('Please complete your profile setup first.', 'info', 6500);
                     setTimeout(() => window.location.href = '../setup.html', 1000);
                     return;
                 }
@@ -938,13 +1610,14 @@
                 loadData();
             } catch (error) {
                 console.error('Auth error:', error);
-                showToast('Authentication error', 'error');
+                showToast('Authentication error', 'error', 3500);
             }
         }
         
         function updateUI() {
             const avatarUrl = currentUser.avatarUrl || `https://api.dicebear.com/7.x/personas/png?seed=${currentUser.displayName || 'user'}&size=128`;
             
+            document.getElementById('greeting').textContent = getGreeting();
             document.getElementById('userName').textContent = currentUser.displayName || 'User';
             document.getElementById('menuName').textContent = currentUser.displayName || 'User';
             document.getElementById('menuAvatar').src = avatarUrl;
@@ -954,17 +1627,25 @@
             document.getElementById('profileName').textContent = currentUser.displayName || '-';
             document.getElementById('profilePhone').textContent = currentUser.phone || '-';
             document.getElementById('profileEmail').textContent = currentUser.email || '-';
-            document.getElementById('profileLocation').textContent = currentUser.homeCity || currentUser.homeAddress || '-';
-            document.getElementById('profileVerified').textContent = currentUser.faceVerified ? 'Yes' : 'No';
+            document.getElementById('profileLocation').textContent = currentUser.location?.address || currentUser.homeCity || currentUser.homeAddress || '-';
+            
+            // Make location clickable if coordinates exist
+            const profileLocationEl = document.getElementById('profileLocation');
+            if (currentUser.location?.lat && currentUser.location?.lng) {
+                profileLocationEl.classList.add('clickable');
+                profileLocationEl.onclick = () => {
+                    window.open(`https://www.google.com/maps?q=${currentUser.location.lat},${currentUser.location.lng}`, '_blank');
+                };
+            } else {
+                profileLocationEl.classList.remove('clickable');
+                profileLocationEl.onclick = null;
+            }
             
             // Update avatar button
             const avatarBtn = document.getElementById('userAvatarBtn');
             if (currentUser.avatarUrl) {
                 avatarBtn.innerHTML = `<img src="${avatarUrl}" alt="Avatar">`;
             }
-            
-            // Reading address
-            document.getElementById('readingAddress').textContent = currentUser.homeAddress || currentUser.homeCity || 'Your registered address';
         }
 
         function loadData() {
@@ -1008,17 +1689,18 @@
                 updateConsumptionStats();
                 renderReadingsList();
                 updateCharts();
+                populateReceiptPeriodSelect(); // Update receipt period dropdown
             });
-            
-            // Check for pending reading request
-            const readingQuery = query(
-                collection(db, 'readingRequests'),
+
+            // Load service requests
+            const serviceRequestsQuery = query(
+                collection(db, 'serviceRequests'),
                 where('userId', '==', currentUser.uid),
-                where('status', '==', 'pending')
+                orderBy('createdAt', 'desc')
             );
-            onSnapshot(readingQuery, (snapshot) => {
-                pendingReadingRequest = snapshot.docs.length > 0 ? { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } : null;
-                updateReadingStatus();
+            onSnapshot(serviceRequestsQuery, (snapshot) => {
+                serviceRequests = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderServiceRequests();
             });
         }
         
@@ -1029,10 +1711,17 @@
                 if (billingDocSnap.exists()) {
                     const billing = billingDocSnap.data();
                     currentKwhRate = billing.kwhRate || 0;
+                    currentFixedMonthlyCharge = billing.fixedMonthlyCharge || 0;
+                    readingDay = billing.readingDay || 1;
+                    billingDay = billing.billingDay || 5;
+                    
                     document.getElementById('currentRate').textContent = `₱${currentKwhRate.toFixed(2)}`;
-                    document.getElementById('billingDay').textContent = billing.billingDay || '--';
+                    document.getElementById('billingDay').textContent = billingDay;
                     document.getElementById('billingRate').textContent = currentKwhRate.toFixed(2);
-                    document.getElementById('billingDayCard').textContent = billing.billingDay || '--';
+                    document.getElementById('billingDayCard').textContent = billingDay;
+                    
+                    // Update schedule display
+                    updateScheduleDisplay();
                     
                     // Recalculate costs for consumption history if rate is loaded after consumption
                     if (consumptionHistory.length > 0) {
@@ -1063,14 +1752,32 @@
             }
         }
         
-        // Helper function to get cost - uses stored cost or calculates from current rate
+        function updateScheduleDisplay() {
+            const getDaySuffix = (day) => {
+                if (day >= 11 && day <= 13) return 'th';
+                switch (day % 10) {
+                    case 1: return 'st';
+                    case 2: return 'nd';
+                    case 3: return 'rd';
+                    default: return 'th';
+                }
+            };
+            
+            document.getElementById('scheduleDisplay').textContent = `${readingDay}${getDaySuffix(readingDay)} / ${billingDay}${getDaySuffix(billingDay)}`;
+            document.getElementById('tooltipReadingDay').textContent = `${readingDay}${getDaySuffix(readingDay)} of every month`;
+            document.getElementById('tooltipBillingDay').textContent = `${billingDay}${getDaySuffix(billingDay)} of every month`;
+        }
+        
+        // Helper function to get cost - uses stored cost or calculates from current rate + fixed charge
         function getRecordCost(record) {
+            // If cost was already calculated and stored with fixed charge, use it
             if (record.cost !== undefined && record.cost !== null && record.cost > 0) {
                 return record.cost;
             }
-            // Calculate cost using the record's rate or current rate
+            // Calculate cost: Bill = (kWh × Rate) + Fixed Monthly
             const rate = record.rate || currentKwhRate;
-            return (record.consumption || 0) * rate;
+            const fixedCharge = record.fixedCharge !== undefined ? record.fixedCharge : currentFixedMonthlyCharge;
+            return ((record.consumption || 0) * rate) + fixedCharge;
         }
         
         function updateConsumptionStats() {
@@ -1135,55 +1842,56 @@
                 </div>
             `;
         }
-        
-        function updateReadingStatus() {
-            const statusEl = document.getElementById('readingStatus');
-            const labelEl = document.getElementById('readingLabel');
-            
-            if (pendingReadingRequest) {
-                statusEl.textContent = 'Pending';
-                statusEl.style.color = '#fbbf24';
-                labelEl.textContent = 'Request Sent';
-            } else {
-                statusEl.textContent = 'Request';
-                statusEl.style.color = '#fff';
-                labelEl.textContent = 'Meter Reading';
-            }
-        }
 
         let announcementsModalShown = false;
         
         function renderAnnouncements() {
+            // Filter out expired announcements
+            const now = new Date();
+            const activeAnnouncements = announcements.filter(a => {
+                if (!a.expiresAt) return true; // No expiry = always show
+                const expiryDate = a.expiresAt?.toDate ? a.expiresAt.toDate() : new Date(a.expiresAt);
+                return expiryDate > now;
+            });
+
             // Full list
             const container = document.getElementById('announcementsList');
-            if (announcements.length === 0) {
+            if (activeAnnouncements.length === 0) {
                 container.innerHTML = `<div class="empty-state"><span class="material-icons icon-xl">campaign</span><p>No announcements</p></div>`;
             } else {
-                container.innerHTML = announcements.map(a => renderAnnouncementCard(a)).join('');
+                container.innerHTML = activeAnnouncements.map(a => renderAnnouncementCard(a)).join('');
             }
             
             // Recent preview (max 3)
             const recentContainer = document.getElementById('recentAnnouncements');
-            if (announcements.length === 0) {
+            if (activeAnnouncements.length === 0) {
                 recentContainer.innerHTML = `<div class="empty-state-sm"><span class="material-icons">campaign</span><p>No announcements</p></div>`;
             } else {
-                recentContainer.innerHTML = announcements.slice(0, 3).map(a => renderAnnouncementCard(a)).join('');
+                recentContainer.innerHTML = activeAnnouncements.slice(0, 3).map(a => renderAnnouncementCard(a)).join('');
             }
             
             // Show announcements modal on first load (login)
-            if (!announcementsModalShown && announcements.length > 0) {
+            if (!announcementsModalShown && activeAnnouncements.length > 0) {
                 announcementsModalShown = true;
                 showAnnouncementsModal();
             }
         }
         
         function showAnnouncementsModal() {
+            // Filter out expired announcements
+            const now = new Date();
+            const activeAnnouncements = announcements.filter(a => {
+                if (!a.expiresAt) return true;
+                const expiryDate = a.expiresAt?.toDate ? a.expiresAt.toDate() : new Date(a.expiresAt);
+                return expiryDate > now;
+            });
+
             const modalBody = document.getElementById('announcementsModalBody');
             const countEl = document.getElementById('announcementModalCount');
             
-            countEl.textContent = announcements.length;
+            countEl.textContent = activeAnnouncements.length;
             
-            if (announcements.length === 0) {
+            if (activeAnnouncements.length === 0) {
                 modalBody.innerHTML = `
                     <div class="announcements-modal-empty">
                         <span class="material-icons">campaign</span>
@@ -1191,7 +1899,7 @@
                     </div>
                 `;
             } else {
-                modalBody.innerHTML = announcements.map(a => {
+                modalBody.innerHTML = activeAnnouncements.map(a => {
                     const typeIcons = { info: 'info', warning: 'warning', danger: 'error' };
                     const icon = typeIcons[a.type] || 'info';
                     const createdAt = a.createdAt?.toDate ? a.createdAt.toDate() : new Date();
@@ -1218,6 +1926,47 @@
             document.getElementById('announcementsModal').classList.remove('active');
         }
         
+        function showLinemanProfile(linemanId, name, phone, avatar) {
+            const modal = document.getElementById('linemanProfileModal');
+            const avatarImg = document.getElementById('linemanProfileAvatar');
+            const nameEl = document.getElementById('linemanProfileName');
+            const phoneEl = document.getElementById('linemanProfilePhone');
+            const callBtn = document.getElementById('linemanCallBtn');
+            
+            // Set avatar - use default icon if no avatar
+            if (avatar) {
+                avatarImg.src = avatar;
+                avatarImg.style.display = 'block';
+            } else {
+                avatarImg.src = '';
+                avatarImg.outerHTML = `<div class="lineman-profile-avatar"><span class="material-icons" style="font-size:48px;color:rgba(0,0,0,0.3)">engineering</span></div>`;
+            }
+            
+            nameEl.textContent = name || 'Lineman';
+            
+            if (phone) {
+                phoneEl.textContent = phone;
+                phoneEl.href = `tel:${phone}`;
+                callBtn.href = `tel:${phone}`;
+                callBtn.style.display = 'inline-flex';
+            } else {
+                phoneEl.textContent = 'Not available';
+                phoneEl.removeAttribute('href');
+                callBtn.style.display = 'none';
+            }
+            
+            modal.classList.add('active');
+        }
+        
+        function closeLinemanProfileModal() {
+            document.getElementById('linemanProfileModal').classList.remove('active');
+            // Reset avatar element in case it was replaced
+            const avatarContainer = document.querySelector('.lineman-profile-avatar');
+            if (!avatarContainer.querySelector('img')) {
+                avatarContainer.innerHTML = '<img id="linemanProfileAvatar" src="" alt="Lineman">';
+            }
+        }
+        
         function renderAnnouncementCard(a) {
             const typeIcons = { info: 'info', warning: 'warning', danger: 'error' };
             const icon = typeIcons[a.type] || 'info';
@@ -1241,28 +1990,40 @@
         
         function renderNotifications() {
             const container = document.getElementById('notificationsList');
-            const unreadCount = notifications.filter(n => !n.isRead && !n.pendingDeletion).length;
             
-            // Update badge
+            // Filter out notifications deleted by user
+            const visibleNotifications = notifications.filter(n => !n.deletedByUser);
+            const unreadCount = visibleNotifications.filter(n => !n.isRead && !n.pendingDeletion).length;
+            
+            // Update badge and ringing animation
             const badge = document.getElementById('notifBadge');
+            const notifBtn = document.getElementById('notificationBtn');
             if (unreadCount > 0) {
                 badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
                 badge.style.display = 'flex';
+                notifBtn.classList.add('has-unread');
             } else {
                 badge.style.display = 'none';
+                notifBtn.classList.remove('has-unread');
             }
             
-            if (notifications.length === 0) {
+            if (visibleNotifications.length === 0) {
                 container.innerHTML = `<div class="empty-state"><span class="material-icons icon-xl">notifications_off</span><p>No notifications</p></div>`;
                 return;
             }
             
-            container.innerHTML = notifications.map(n => {
+            container.innerHTML = visibleNotifications.map(n => {
                 const createdAt = n.createdAt?.toDate ? n.createdAt.toDate() : new Date();
                 const isPendingDeletion = n.pendingDeletion;
                 const deletionDate = n.deletionDate?.toDate ? n.deletionDate.toDate() : null;
                 const daysLeft = deletionDate ? Math.max(0, Math.ceil((deletionDate - new Date()) / (1000 * 60 * 60 * 24))) : 0;
                 const isEdited = n.editedAt;
+                
+                // Check if notification has lineman info
+                let messageHtml = n.message;
+                if (n.linemanId && n.linemanName) {
+                    messageHtml = n.message + `<div class="notif-lineman-link" onclick="event.stopPropagation(); showLinemanProfile('${n.linemanId}', '${(n.linemanName || '').replace(/'/g, "\\'")}', '${n.linemanPhone || ''}', '${n.linemanAvatar || ''}')"><span class="material-icons" style="font-size:14px">person</span> View ${n.linemanName}'s Profile</div>`;
+                }
                 
                 return `
                     <div class="notification-item ${!n.isRead ? 'unread' : ''} ${n.priority === 'important' ? 'important' : ''} ${isPendingDeletion ? 'pending-deletion' : ''}" onclick="markNotificationRead('${n.id}')">
@@ -1272,12 +2033,17 @@
                                 This message will be deleted in ${daysLeft} day${daysLeft !== 1 ? 's' : ''} by admin
                             </div>
                         ` : ''}
-                        <div class="notification-title">
-                            ${n.priority === 'important' ? '<span class="material-icons icon-sm" style="color:#ef4444">error</span> ' : ''}
-                            ${n.title}
-                            ${isEdited ? '<span class="edited-tag">(edited)</span>' : ''}
+                        <div class="notification-header-row">
+                            <div class="notification-title">
+                                ${n.priority === 'important' ? '<span class="material-icons icon-sm" style="color:#ef4444">error</span> ' : ''}
+                                ${n.title}
+                                ${isEdited ? '<span class="edited-tag">(edited)</span>' : ''}
+                            </div>
+                            <button class="notif-delete-btn" onclick="event.stopPropagation(); deleteNotification('${n.id}')" title="Delete">
+                                <span class="material-icons">close</span>
+                            </button>
                         </div>
-                        <div class="notification-message">${n.message}</div>
+                        <div class="notification-message">${messageHtml}</div>
                         <div class="notification-time time-ago" data-timestamp="${createdAt.getTime()}">${getTimeAgo(createdAt)}</div>
                     </div>
                 `;
@@ -1321,7 +2087,7 @@
         }
         
         function checkImportantNotifications() {
-            const important = notifications.find(n => n.priority === 'important' && !n.isModalShown);
+            const important = notifications.find(n => n.priority === 'important' && !n.isModalShown && !n.deletedByUser);
             if (important && !currentImportantNotif) {
                 currentImportantNotif = important;
                 document.getElementById('importantTitle').textContent = important.title;
@@ -1529,40 +2295,237 @@
             updateConsumptionHistoryChart();
         }
 
-        // Reading Request
-        function requestReading() {
-            if (pendingReadingRequest) {
-                showToast('You already have a pending reading request', 'error');
-                return;
-            }
-            document.getElementById('readingModal').classList.add('active');
+        // Service Request Functions
+        function openServiceRequestModal() {
+            selectedServiceType = null;
+            selectedServicePriority = 'normal';
+            document.getElementById('serviceSubject').value = '';
+            document.getElementById('serviceDescription').value = '';
+            document.getElementById('serviceError').textContent = '';
+            document.querySelectorAll('.service-type-option').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('.priority-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector('.priority-option[data-priority="normal"]').classList.add('selected');
+            document.getElementById('serviceLocation').textContent = currentUser.homeAddress || currentUser.homeCity || 'Your registered address';
+            document.getElementById('serviceRequestModal').classList.add('active');
         }
-        
-        function closeReadingModal() {
-            document.getElementById('readingModal').classList.remove('active');
+
+        function closeServiceRequestModal() {
+            document.getElementById('serviceRequestModal').classList.remove('active');
         }
-        
-        async function submitReadingRequest() {
-            if (pendingReadingRequest) {
-                showToast('You already have a pending reading request', 'error');
-                closeReadingModal();
-                return;
-            }
+
+        function selectServiceType(type) {
+            selectedServiceType = type;
+            document.querySelectorAll('.service-type-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`.service-type-option[data-type="${type}"]`).classList.add('selected');
+        }
+
+        function selectPriority(priority) {
+            selectedServicePriority = priority;
+            document.querySelectorAll('.priority-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`.priority-option[data-priority="${priority}"]`).classList.add('selected');
+        }
+
+        async function submitServiceRequest() {
+            const subject = document.getElementById('serviceSubject').value.trim();
+            const description = document.getElementById('serviceDescription').value.trim();
+            const errorEl = document.getElementById('serviceError');
             
+            // Validation
+            if (!selectedServiceType) {
+                errorEl.textContent = 'Please select a service type';
+                return;
+            }
+            if (!subject) {
+                errorEl.textContent = 'Please enter a subject';
+                return;
+            }
+            if (!description) {
+                errorEl.textContent = 'Please describe your request';
+                return;
+            }
+
+            const btn = document.getElementById('submitServiceBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-icons icon-sm rotating">sync</span> Submitting...';
+
             try {
-                await addDoc(collection(db, 'readingRequests'), {
+                await addDoc(collection(db, 'serviceRequests'), {
                     userId: currentUser.uid,
                     userName: currentUser.displayName || 'User',
                     userPhone: currentUser.phone || '',
-                    userAddress: currentUser.homeAddress || currentUser.homeCity || '',
+                    userEmail: currentUser.email || '',
+                    userAddress: currentUser.location?.address || currentUser.homeAddress || currentUser.homeCity || '',
+                    userLocation: currentUser.location || null,
+                    serviceType: selectedServiceType,
+                    priority: selectedServicePriority,
+                    subject: subject,
+                    description: description,
                     status: 'pending',
-                    requestedAt: serverTimestamp()
+                    createdAt: serverTimestamp()
                 });
-                closeReadingModal();
-                showToast('Reading request submitted!', 'success');
+                closeServiceRequestModal();
+                showToast('Service request submitted! Admin will review it shortly.', 'success', 8000);
+                switchTab('requests');
             } catch (error) {
-                showToast('Failed to submit request: ' + error.message, 'error');
+                errorEl.textContent = 'Failed to submit: ' + error.message;
             }
+
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-icons icon-sm">send</span> Submit Request';
+        }
+
+        // Edit Service Request Functions
+        let editServiceType = null;
+        let editServicePriority = null;
+        let editingRequestId = null;
+
+        function openEditRequestModal(requestId) {
+            const request = serviceRequests.find(r => r.id === requestId);
+            if (!request || request.status !== 'pending') {
+                showToast('This request can no longer be edited', 'error', 5500);
+                return;
+            }
+
+            editingRequestId = requestId;
+            editServiceType = request.serviceType;
+            editServicePriority = request.priority;
+
+            // Populate form
+            document.getElementById('editRequestId').value = requestId;
+            document.getElementById('editServiceSubject').value = request.subject || '';
+            document.getElementById('editServiceDescription').value = request.description || '';
+            document.getElementById('editServiceError').textContent = '';
+
+            // Select service type
+            document.querySelectorAll('#editRequestModal .service-type-option').forEach(el => el.classList.remove('selected'));
+            const typeEl = document.querySelector(`#editRequestModal .service-type-option[data-type="${request.serviceType}"]`);
+            if (typeEl) typeEl.classList.add('selected');
+
+            // Select priority
+            document.querySelectorAll('#editRequestModal .priority-option').forEach(el => el.classList.remove('selected'));
+            const priorityEl = document.querySelector(`#editRequestModal .priority-option[data-priority="${request.priority}"]`);
+            if (priorityEl) priorityEl.classList.add('selected');
+
+            document.getElementById('editRequestModal').classList.add('active');
+        }
+
+        function closeEditRequestModal() {
+            document.getElementById('editRequestModal').classList.remove('active');
+            editingRequestId = null;
+        }
+
+        function selectEditServiceType(type) {
+            editServiceType = type;
+            document.querySelectorAll('#editRequestModal .service-type-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`#editRequestModal .service-type-option[data-type="${type}"]`).classList.add('selected');
+        }
+
+        function selectEditPriority(priority) {
+            editServicePriority = priority;
+            document.querySelectorAll('#editRequestModal .priority-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`#editRequestModal .priority-option[data-priority="${priority}"]`).classList.add('selected');
+        }
+
+        async function updateServiceRequest() {
+            const subject = document.getElementById('editServiceSubject').value.trim();
+            const description = document.getElementById('editServiceDescription').value.trim();
+            const errorEl = document.getElementById('editServiceError');
+
+            // Validation
+            if (!editServiceType) {
+                errorEl.textContent = 'Please select a service type';
+                return;
+            }
+            if (!subject) {
+                errorEl.textContent = 'Please enter a subject';
+                return;
+            }
+            if (!description) {
+                errorEl.textContent = 'Please describe your request';
+                return;
+            }
+
+            const btn = document.getElementById('updateServiceBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-icons icon-sm rotating">sync</span> Saving...';
+
+            try {
+                await updateDoc(doc(db, 'serviceRequests', editingRequestId), {
+                    serviceType: editServiceType,
+                    priority: editServicePriority,
+                    subject: subject,
+                    description: description,
+                    updatedAt: serverTimestamp()
+                });
+                closeEditRequestModal();
+                showToast('Request updated successfully!', 'success', 3500);
+            } catch (error) {
+                errorEl.textContent = 'Failed to update: ' + error.message;
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-icons icon-sm">save</span> Save Changes';
+        }
+
+        function renderServiceRequests() {
+            const container = document.getElementById('serviceRequestsList');
+            
+            if (serviceRequests.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state-sm">
+                        <span class="material-icons">inbox</span>
+                        <p>No service requests yet. Click "New Request" to submit one.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const typeLabels = {
+                repair: 'Repair', inspection: 'Inspection', installation: 'Installation',
+                maintenance: 'Maintenance', report: 'Report Issue', other: 'Other'
+            };
+            const typeIcons = {
+                repair: 'build', inspection: 'search', installation: 'flash_on',
+                maintenance: 'handyman', report: 'report_problem', other: 'more_horiz'
+            };
+            const statusLabels = {
+                pending: '<span class="material-icons" style="font-size:12px">hourglass_empty</span> Pending Review', 
+                approved: '<span class="material-icons" style="font-size:12px">thumb_up</span> Approved', 
+                'in-progress': '<span class="material-icons" style="font-size:12px">autorenew</span> In Progress',
+                completed: '<span class="material-icons" style="font-size:12px">check_circle</span> Completed', 
+                rejected: '<span class="material-icons" style="font-size:12px">cancel</span> Rejected'
+            };
+
+            container.innerHTML = serviceRequests.map(req => {
+                const createdAt = req.createdAt?.toDate ? req.createdAt.toDate() : new Date();
+                const canEdit = req.status === 'pending';
+                return `
+                    <div class="request-card ${req.status}">
+                        <div class="request-header">
+                            <div>
+                                <div class="request-title">${req.subject}</div>
+                                <div class="request-meta">
+                                    <span class="request-type ${req.serviceType}">
+                                        <span class="material-icons" style="font-size:12px">${typeIcons[req.serviceType] || 'help'}</span>
+                                        ${typeLabels[req.serviceType] || req.serviceType}
+                                    </span>
+                                    <span class="request-priority ${req.priority}">${req.priority}</span>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                ${canEdit ? `<button class="edit-request-btn" onclick="openEditRequestModal('${req.id}')" title="Edit Request"><span class="material-icons">edit</span></button>` : ''}
+                                <span class="request-status ${req.status}">${statusLabels[req.status] || req.status}</span>
+                            </div>
+                        </div>
+                        <div class="request-description">${req.description.length > 150 ? req.description.substring(0, 150) + '...' : req.description}</div>
+                        <div class="request-footer">
+                            <span><span class="material-icons" style="font-size:14px">schedule</span> ${getTimeAgo(createdAt)}</span>
+                            ${req.adminNotes ? `<span><span class="material-icons" style="font-size:14px">comment</span> Admin responded</span>` : ''}
+                        </div>
+                        ${req.adminNotes ? `<div style="margin-top:10px;padding:10px;background:rgba(79,172,254,0.1);border-radius:8px;font-size:13px;color:rgba(255,255,255,0.8)"><strong style="color:#4facfe">Admin Response:</strong> ${req.adminNotes}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
         }
         
         // Notifications
@@ -1575,6 +2538,20 @@
             const notifRef = doc(db, 'notifications', notifId);
             await updateDoc(notifRef, { isRead: true });
         }
+
+        async function deleteNotification(notifId) {
+            try {
+                const notifRef = doc(db, 'notifications', notifId);
+                await updateDoc(notifRef, {
+                    deletedByUser: true,
+                    deletedByUserAt: serverTimestamp()
+                });
+                showToast('Notification deleted', 'success', 3500);
+            } catch (error) {
+                console.error('Failed to delete notification:', error);
+                showToast('Failed to delete notification', 'error', 4000);
+            }
+        }
         
         async function markAllNotificationsRead() {
             const unread = notifications.filter(n => !n.isRead);
@@ -1582,7 +2559,7 @@
                 const notifRef = doc(db, 'notifications', n.id);
                 await updateDoc(notifRef, { isRead: true });
             }
-            showToast('All notifications marked as read', 'success');
+            showToast('All notifications marked as read', 'success', 5500);
         }
         
         // User Menu
@@ -1600,6 +2577,45 @@
         function closeProfileModal() {
             document.getElementById('profileModal').classList.remove('active');
         }
+
+        // Calculator Modal Functions
+        let calcRate = 0;
+        let calcFixed = 0;
+
+        function openCalculatorModal() {
+            // Get current rates from billing info
+            calcRate = currentKwhRate || 0;
+            calcFixed = currentFixedMonthlyCharge || 0;
+            
+            document.getElementById('calcCurrentRate').textContent = `₱${calcRate.toFixed(4)}/kWh`;
+            document.getElementById('calcFixedCharge').textContent = `₱${calcFixed.toFixed(2)}`;
+            document.getElementById('calcKwhInput').value = '';
+            document.getElementById('calcResultValue').textContent = '₱0.00';
+            document.getElementById('calcKwhCost').textContent = '₱0.00';
+            document.getElementById('calcFixedCost').textContent = `₱${calcFixed.toFixed(2)}`;
+            
+            document.getElementById('calculatorModal').classList.add('active');
+            document.getElementById('calcKwhInput').focus();
+        }
+
+        function closeCalculatorModal() {
+            document.getElementById('calculatorModal').classList.remove('active');
+        }
+
+        function calculateBill() {
+            const kwh = parseFloat(document.getElementById('calcKwhInput').value) || 0;
+            const kwhCost = kwh * calcRate;
+            const total = kwhCost + calcFixed;
+            
+            document.getElementById('calcKwhCost').textContent = `₱${kwhCost.toFixed(2)}`;
+            document.getElementById('calcFixedCost').textContent = `₱${calcFixed.toFixed(2)}`;
+            document.getElementById('calcResultValue').textContent = `₱${total.toFixed(2)}`;
+        }
+
+        function setCalcKwh(value) {
+            document.getElementById('calcKwhInput').value = value;
+            calculateBill();
+        }
         
         async function handleAvatarChange(event) {
             const file = event.target.files[0];
@@ -1616,12 +2632,135 @@
                     });
                     currentUser.avatarUrl = avatarUrl;
                     updateUI();
-                    showToast('Profile picture updated!', 'success');
+                    showToast('Profile picture updated!', 'success', 4000);
                 } catch (error) {
-                    showToast('Failed to update profile picture', 'error');
+                    showToast('Failed to update profile picture', 'error', 5500);
                 }
             };
             reader.readAsDataURL(file);
+        }
+        
+        // ==================== RECEIPT DOWNLOAD FUNCTIONS ====================
+        let selectedReceiptReading = null;
+        
+        function populateReceiptPeriodSelect() {
+            const select = document.getElementById('receiptPeriodSelect');
+            if (!select) {
+                console.warn('Receipt period select element not found');
+                return;
+            }
+            
+            console.log('Populating receipt select with', consumptionHistory.length, 'readings');
+            
+            select.innerHTML = '<option value="">-- Select a reading --</option>';
+            
+            if (consumptionHistory.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'No readings available yet';
+                option.disabled = true;
+                select.appendChild(option);
+                console.warn('No consumption history available');
+                return;
+            }
+            
+            consumptionHistory.forEach((reading, index) => {
+                const date = reading.recordedAt || new Date();
+                const monthYear = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                const consumption = reading.consumption || 0;
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${monthYear} - ${consumption} kWh`;
+                select.appendChild(option);
+            });
+            
+            // Add change event listener
+            select.onchange = function() {
+                const index = this.value;
+                if (index === '') {
+                    selectedReceiptReading = null;
+                    document.getElementById('receiptPreviewInfo').classList.remove('active');
+                    document.getElementById('downloadReceiptBtn').disabled = true;
+                } else {
+                    selectedReceiptReading = consumptionHistory[parseInt(index)];
+                    updateReceiptPreview();
+                }
+            };
+        }
+        
+        async function updateReceiptPreview() {
+            if (!selectedReceiptReading) return;
+            
+            const previewInfo = document.getElementById('receiptPreviewInfo');
+            previewInfo.classList.add('active');
+            
+            // Load charges to calculate amount
+            let charges = {};
+            if (loadChargesFromFirestore) {
+                charges = await loadChargesFromFirestore(db);
+            } else {
+                // Fallback: load directly from Firestore
+                try {
+                    const chargesDoc = await getDoc(doc(db, 'settings', 'charges'));
+                    if (chargesDoc.exists()) charges = chargesDoc.data();
+                } catch (e) { console.warn('Failed to load charges:', e); }
+            }
+            
+            // Calculate per kWh rate
+            const fixedMonthlyCharges = ['meteringRetailCharge', 'reinvestmentFund'];
+            let perKwhRate = 0;
+            let fixedTotal = 0;
+            
+            for (const [field, value] of Object.entries(charges)) {
+                if (typeof value === 'number') {
+                    if (fixedMonthlyCharges.includes(field)) {
+                        fixedTotal += value;
+                    } else {
+                        perKwhRate += value;
+                    }
+                }
+            }
+            
+            const kwhUsed = selectedReceiptReading.consumption || 0;
+            const totalAmount = (kwhUsed * perKwhRate) + fixedTotal;
+            const readingDate = selectedReceiptReading.recordedAt || new Date();
+            
+            document.getElementById('receiptKwhUsed').textContent = `${kwhUsed} kWh`;
+            document.getElementById('receiptAmountDue').textContent = `₱${totalAmount.toFixed(2)}`;
+            document.getElementById('receiptReadingDate').textContent = readingDate.toLocaleDateString('en-US', { 
+                month: 'long', day: 'numeric', year: 'numeric' 
+            });
+            
+            document.getElementById('downloadReceiptBtn').disabled = false;
+        }
+        
+        async function downloadReceipt() {
+            if (!selectedReceiptReading || !currentUser) {
+                showToast('Please select a billing period first', 'error', 3000);
+                return;
+            }
+            
+            if (!generateReceipt) {
+                showToast('Receipt generator not available. Please refresh the page.', 'error', 3000);
+                return;
+            }
+            
+            const btn = document.getElementById('downloadReceiptBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-icons">hourglass_empty</span> Generating...';
+            
+            try {
+                await generateReceipt(db, currentUser, selectedReceiptReading, {
+                    cooperativeName: 'CEBU ELECTRICAL COOPERATIVE INC.'
+                });
+                showToast('Receipt generated successfully!', 'success', 3000);
+            } catch (err) {
+                console.error('Failed to generate receipt:', err);
+                showToast('Failed to generate receipt', 'error', 3000);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-icons">download</span> Download Receipt';
+            }
         }
         
         // Tab Navigation
@@ -1634,7 +2773,10 @@
             
             // Update charts when switching to their tabs
             if (tabName === 'consumption') updateConsumptionHistoryChart();
-            if (tabName === 'billing') updateRateChart();
+            if (tabName === 'billing') {
+                updateRateChart();
+                populateReceiptPeriodSelect();
+            }
         }
         
         // Logout
@@ -1649,20 +2791,42 @@
         window.toggleUserMenu = toggleUserMenu;
         window.openProfileModal = openProfileModal;
         window.closeProfileModal = closeProfileModal;
+        window.openCalculatorModal = openCalculatorModal;
+        window.closeCalculatorModal = closeCalculatorModal;
+        window.calculateBill = calculateBill;
+        window.setCalcKwh = setCalcKwh;
         window.logout = logout;
         window.switchTab = switchTab;
-        window.requestReading = requestReading;
-        window.closeReadingModal = closeReadingModal;
-        window.submitReadingRequest = submitReadingRequest;
         window.acknowledgeImportant = acknowledgeImportant;
         window.markAllNotificationsRead = markAllNotificationsRead;
         window.markNotificationRead = markNotificationRead;
+        window.deleteNotification = deleteNotification;
         window.handleAvatarChange = handleAvatarChange;
         window.updateConsumptionChart = updateConsumptionChart;
         window.updateRateChart = updateRateChart;
         window.closeAnnouncementsModal = closeAnnouncementsModal;
+        window.showLinemanProfile = showLinemanProfile;
+        window.closeLinemanProfileModal = closeLinemanProfileModal;
+        window.openServiceRequestModal = openServiceRequestModal;
+        window.closeServiceRequestModal = closeServiceRequestModal;
+        window.selectServiceType = selectServiceType;
+        window.selectPriority = selectPriority;
+        window.submitServiceRequest = submitServiceRequest;
+        window.openEditRequestModal = openEditRequestModal;
+        window.closeEditRequestModal = closeEditRequestModal;
+        window.selectEditServiceType = selectEditServiceType;
+        window.selectEditPriority = selectEditPriority;
+        window.updateServiceRequest = updateServiceRequest;
+        window.downloadReceipt = downloadReceipt;
         
         // Utility Functions
+        function getGreeting() {
+            const hour = new Date().getHours();
+            if (hour < 12) return 'Good morning';
+            if (hour < 17) return 'Good afternoon';
+            return 'Good evening';
+        }
+        
         function getTimeAgo(date) {
             if (!date) return 'Just now';
             const seconds = Math.floor((new Date() - date) / 1000);
@@ -1686,12 +2850,14 @@
         }
         setInterval(updateAllTimeAgo, 30000); // Update every 30 seconds
         
-        function showToast(message, type = 'info') {
+        function showToast(message, type = 'info', duration = 3000) {
             const toast = document.getElementById('toast');
-            toast.innerHTML = `<span class="material-icons icon-sm">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span> ${message}`;
+            const icons = { success: 'check_circle', error: 'error', info: 'info', warning: 'warning' };
+            toast.style.setProperty('--duration', (duration / 1000) + 's');
+            toast.innerHTML = `<span class="material-icons icon-sm">${icons[type] || 'info'}</span> ${message}<div class="toast-progress"></div>`;
             toast.className = 'toast ' + type;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => toast.classList.remove('show'), duration);
         }
         
         // Close menus when clicking outside

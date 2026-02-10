@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lineman Dashboard - SmartGrid PH</title>
+    <title>Lineman Dashboard - SmarTic</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="../shared/styles.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -35,6 +35,37 @@
         .user-avatar-btn:hover { border-color: #fbbf24; transform: scale(1.05); }
         .user-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
         .user-avatar-btn .material-icons { color: #fbbf24; font-size: 24px; }
+        
+        /* Status Indicator */
+        .lineman-status {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+            background: rgba(52,211,153,0.15); border-radius: 20px; font-size: 13px;
+            color: #34d399; font-weight: 500; margin-left: 12px;
+        }
+        .lineman-status .status-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        
+        /* Quick Stats Animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .main-content { animation: fadeInUp 0.5s ease; }
+        
+        /* Daily Tip */
+        .daily-tip {
+            display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+            background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(251,191,36,0.05));
+            border: 1px solid rgba(251,191,36,0.2); border-radius: 12px;
+            margin-bottom: 24px; color: rgba(255,255,255,0.8); font-size: 14px;
+        }
+        .daily-tip .material-icons { color: #fbbf24; font-size: 22px; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -43,8 +74,8 @@
         <div class="header">
             <div class="header-left">
                 <div>
-                    <div class="header-title"><span class="material-icons icon-lg" style="color:#fbbf24">engineering</span> Lineman Dashboard</div>
-                    <div class="header-subtitle">Welcome back, <span id="userName">Lineman</span></div>
+                    <div class="header-title"><span class="material-icons icon-lg" style="color:#fbbf24">engineering</span> Lineman Dashboard <span class="lineman-status"><span class="status-dot"></span> On Duty</span></div>
+                    <div class="header-subtitle"><span id="greeting">Welcome back</span>, <span id="userName">Lineman</span></div>
                 </div>
             </div>
             <div class="header-right">
@@ -108,6 +139,12 @@
                     <div class="stat-label">Urgent</div>
                 </div>
             </div>
+        </div>
+
+        <!-- Daily Tip -->
+        <div class="daily-tip" id="dailyTip">
+            <span class="material-icons">lightbulb</span>
+            <span id="tipText">Stay safe! Always wear your protective gear when working on electrical equipment.</span>
         </div>
 
         <!-- Tab Navigation -->
@@ -300,6 +337,23 @@
             justify-content: center; padding: 0 4px;
         }
         
+        /* Notification Ringing Animation */
+        @keyframes ring {
+            0% { transform: rotate(0); }
+            10% { transform: rotate(15deg); }
+            20% { transform: rotate(-15deg); }
+            30% { transform: rotate(10deg); }
+            40% { transform: rotate(-10deg); }
+            50% { transform: rotate(5deg); }
+            60% { transform: rotate(-5deg); }
+            70% { transform: rotate(0); }
+            100% { transform: rotate(0); }
+        }
+        .notification-btn.has-unread .material-icons {
+            animation: ring 1.5s ease-in-out infinite;
+            transform-origin: 50% 0;
+        }
+        
         /* User Menu */
         .user-menu {
             position: fixed; top: 80px; right: 24px; background: rgba(15,15,35,0.98);
@@ -356,11 +410,16 @@
             background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
             border-radius: 16px; padding: 20px; cursor: pointer; transition: all 0.3s;
         }
-        .assignment-card:hover { border-color: rgba(251,191,36,0.3); transform: translateY(-2px); }
-        .assignment-card.urgent { border-left: 4px solid #ef4444; }
+        .assignment-card:hover { border-color: rgba(251,191,36,0.3); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        .assignment-card.urgent { border-left: 4px solid #ef4444; animation: urgentPulse 2s infinite; }
         .assignment-card.high { border-left: 4px solid #fb923c; }
         .assignment-card.normal { border-left: 4px solid #4facfe; }
         .assignment-card.low { border-left: 4px solid #9ca3af; }
+        
+        @keyframes urgentPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.2); }
+            50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+        }
         
         .assignment-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
         .assignment-type {
@@ -397,6 +456,14 @@
         .assignment-user-info { flex: 1; }
         .assignment-user-name { color: #fff; font-weight: 500; font-size: 14px; }
         .assignment-user-location { color: rgba(255,255,255,0.5); font-size: 12px; display: flex; align-items: center; gap: 4px; }
+        .navigate-btn {
+            width: 40px; height: 40px; border-radius: 10px; border: none;
+            background: linear-gradient(135deg, #34d399, #10b981); color: #fff;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s; flex-shrink: 0;
+        }
+        .navigate-btn:hover { transform: scale(1.1); box-shadow: 0 4px 15px rgba(52,211,153,0.4); }
+        .navigate-btn .material-icons { font-size: 20px; }
         
         .assignment-meta { display: flex; gap: 16px; margin-top: 12px; font-size: 12px; color: rgba(255,255,255,0.4); }
         .assignment-meta span { display: flex; align-items: center; gap: 4px; }
@@ -540,22 +607,73 @@
         
         /* Toast */
         .toast {
-            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
-            padding: 14px 24px; border-radius: 10px; background: #1a1a3a;
-            color: #fff; font-size: 14px; z-index: 3000; opacity: 0;
-            transition: all 0.3s ease; display: flex; align-items: center; gap: 10px;
-            border: 1px solid rgba(255,255,255,0.1);
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translateX(-50%) scale(0.3) rotate(-15deg);
+            padding: 14px 24px; border-radius: 12px;
+            color: #fff; font-size: 14px; z-index: 10000; opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+            display: flex; align-items: center; gap: 10px;
+            overflow: hidden;
         }
-        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-        .toast.success { border-color: rgba(52,211,153,0.5); }
-        .toast.error { border-color: rgba(239,68,68,0.5); }
+        .toast.show { transform: translateX(-50%) scale(1) rotate(0deg); opacity: 1; }
+        .toast.success {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #34d399;
+            box-shadow: 0 0 20px rgba(52,211,153,0.4), 0 0 40px rgba(52,211,153,0.2);
+        }
+        .toast.success .material-icons { color: #34d399; text-shadow: 0 0 10px #34d399; }
+        .toast.success .toast-progress { background: #34d399; box-shadow: 0 0 15px #34d399, 0 0 30px #34d399; }
+        .toast.error {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #ef4444;
+            box-shadow: 0 0 20px rgba(239,68,68,0.4), 0 0 40px rgba(239,68,68,0.2);
+        }
+        .toast.error .material-icons { color: #ef4444; text-shadow: 0 0 10px #ef4444; }
+        .toast.error .toast-progress { background: #ef4444; box-shadow: 0 0 15px #ef4444, 0 0 30px #ef4444; }
+        .toast.info {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #fbbf24;
+            box-shadow: 0 0 20px rgba(251,191,36,0.4), 0 0 40px rgba(251,191,36,0.2);
+        }
+        .toast.info .material-icons { color: #fbbf24; text-shadow: 0 0 10px #fbbf24; }
+        .toast.info .toast-progress { background: #fbbf24; box-shadow: 0 0 15px #fbbf24, 0 0 30px #fbbf24; }
+        .toast.warning {
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #fbbf24;
+            box-shadow: 0 0 20px rgba(251,191,36,0.4), 0 0 40px rgba(251,191,36,0.2);
+        }
+        .toast.warning .material-icons { color: #fbbf24; text-shadow: 0 0 10px #fbbf24; }
+        .toast.warning .toast-progress { background: #fbbf24; box-shadow: 0 0 15px #fbbf24, 0 0 30px #fbbf24; }
+        .toast-progress {
+            position: absolute; bottom: 0; left: 0; height: 2px; width: 100%;
+            animation: toastProgress 3s linear forwards;
+        }
+        @keyframes toastProgress { from { width: 100%; } to { width: 0%; } }
         
         /* Responsive */
         @media (max-width: 1024px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .stat-card { padding: 14px; gap: 12px; }
+            .stat-icon { width: 44px; height: 44px; }
+            .stat-icon .material-icons { font-size: 22px; }
+            .stat-value { font-size: 22px; }
+            .stat-label { font-size: 11px; }
         }
-        @media (max-width: 768px) {
-            .stats-grid { grid-template-columns: 1fr; }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+            .stat-card { padding: 12px; gap: 10px; flex-direction: column; text-align: center; }
+            .stat-icon { width: 40px; height: 40px; }
+            .stat-icon .material-icons { font-size: 20px; }
+            .stat-value { font-size: 20px; }
+            .stat-label { font-size: 10px; }
+            .stat-info { text-align: center; }
+            .assignments-grid { grid-template-columns: 1fr; }
+            .tab-nav { flex-wrap: wrap; gap: 6px; }
+            .tab-btn { padding: 10px 14px; font-size: 12px; }
+            .notifications-panel { width: 100%; right: -100%; }
+            .filter-group { flex-direction: column; }
+        }
+        @media (max-width: 768px) and (min-width: 481px) {
             .assignments-grid { grid-template-columns: 1fr; }
             .tab-nav { flex-wrap: wrap; }
             .notifications-panel { width: 100%; right: -100%; }
@@ -565,7 +683,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-        import { getFirestore, doc, getDoc, getDocs, updateDoc, collection, query, where, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, getDocs, updateDoc, addDoc, collection, query, where, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBiaGgtNmcDjycQ4u4zwnT5qGQ-bumaGOE",
@@ -601,7 +719,7 @@
                 const userDocRef = doc(db, 'users', userId);
                 const userDocSnap = await getDoc(userDocRef);
                 if (!userDocSnap.exists()) {
-                    showToast('User not found', 'error');
+                    showToast('User not found', 'error', 3500);
                     localStorage.removeItem('smartgrid_user_id');
                     localStorage.removeItem('smartgrid_user_role');
                     window.location.href = '../index.html';
@@ -610,7 +728,7 @@
                 
                 const userData = userDocSnap.data();
                 if (userData.role !== 'lineman') {
-                    showToast('Access denied. Lineman role required.', 'error');
+                    showToast('Access denied. Lineman role required.', 'error', 5000);
                     localStorage.removeItem('smartgrid_user_id');
                     localStorage.removeItem('smartgrid_user_role');
                     setTimeout(() => window.location.href = '../index.html', 1500);
@@ -618,7 +736,7 @@
                 }
                 
                 if (userData.disabled) {
-                    showToast('Your account has been disabled.', 'error');
+                    showToast('Your account has been disabled.', 'error', 4000);
                     localStorage.removeItem('smartgrid_user_id');
                     localStorage.removeItem('smartgrid_user_role');
                     setTimeout(() => window.location.href = '../index.html', 1500);
@@ -627,7 +745,7 @@
                 
                 // Check if setup is completed
                 if (!userData.setupCompleted) {
-                    showToast('Please complete your profile setup first.', 'info');
+                    showToast('Please complete your profile setup first.', 'info', 5000);
                     setTimeout(() => window.location.href = '../setup.html', 1000);
                     return;
                 }
@@ -637,13 +755,14 @@
                 loadData();
             } catch (error) {
                 console.error('Auth error:', error);
-                showToast('Authentication error', 'error');
+                showToast('Authentication error', 'error', 3500);
             }
         }
         
         function updateUI() {
             const avatarUrl = currentUser.avatarUrl || `https://api.dicebear.com/7.x/personas/png?seed=${currentUser.displayName || 'lineman'}&size=128`;
             
+            document.getElementById('greeting').textContent = getGreeting();
             document.getElementById('userName').textContent = currentUser.displayName || 'Lineman';
             document.getElementById('menuName').textContent = currentUser.displayName || 'Lineman';
             document.getElementById('menuAvatar').src = avatarUrl;
@@ -766,6 +885,7 @@
             };
             const icon = taskIcons[assignment.taskType] || 'assignment';
             const createdAt = assignment.createdAt?.toDate ? assignment.createdAt.toDate() : new Date();
+            const hasLocation = assignment.userLat && assignment.userLng;
             
             return `
                 <div class="assignment-card ${assignment.priority}" onclick="openAssignmentDetail('${assignment.id}')">
@@ -789,6 +909,11 @@
                                 ${assignment.userLocation || 'Location not specified'}
                             </div>
                         </div>
+                        ${hasLocation && !isCompleted ? `
+                            <button class="navigate-btn" onclick="event.stopPropagation(); navigateToUser(${assignment.userLat}, ${assignment.userLng})" title="Navigate">
+                                <span class="material-icons">directions</span>
+                            </button>
+                        ` : ''}
                     </div>
                     <div class="assignment-meta">
                         <span><span class="material-icons icon-sm">schedule</span> ${getTimeAgo(createdAt)}</span>
@@ -836,13 +961,16 @@
             const container = document.getElementById('notificationsList');
             const unreadCount = notifications.filter(n => !n.isRead && !n.pendingDeletion).length;
             
-            // Update badge
+            // Update badge and ringing animation
             const badge = document.getElementById('notifBadge');
+            const notifBtn = document.getElementById('notificationBtn');
             if (unreadCount > 0) {
                 badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
                 badge.style.display = 'flex';
+                notifBtn.classList.add('has-unread');
             } else {
                 badge.style.display = 'none';
+                notifBtn.classList.remove('has-unread');
             }
             
             if (notifications.length === 0) {
@@ -901,6 +1029,11 @@
                 document.getElementById('importantModal').classList.remove('active');
                 currentImportantNotif = null;
             }
+        }
+        
+        // Navigate to user location
+        function navigateToUser(lat, lng) {
+            window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
         }
         
         // Assignment Detail Modal
@@ -985,29 +1118,92 @@
 
         async function startAssignment(assignmentId) {
             try {
+                // Get assignment details first
                 const assignmentRef = doc(db, 'assignments', assignmentId);
+                const assignmentSnap = await getDoc(assignmentRef);
+                const assignment = assignmentSnap.data();
+                
+                // Update assignment status
                 await updateDoc(assignmentRef, {
                     status: 'in-progress',
                     startedAt: serverTimestamp()
                 });
+                
+                // Send notification to the user/consumer
+                if (assignment && assignment.userId) {
+                    const taskTypeLabels = {
+                        inspection: 'meter inspection',
+                        repair: 'repair service',
+                        installation: 'installation',
+                        maintenance: 'maintenance service'
+                    };
+                    const taskLabel = taskTypeLabels[assignment.taskType] || 'service';
+                    
+                    await addDoc(collection(db, 'notifications'), {
+                        recipientId: assignment.userId,
+                        title: 'Lineman On The Way To Your Location',
+                        message: `Our lineman, ${currentUser.displayName || 'a SmartGrid technician'}, is now on the way to your location for a scheduled ${taskLabel}.\n\nPlease ensure someone is available at home to assist and provide access if needed. This helps us complete the task efficiently and avoid any delays.\n\nIf you have any concerns or need to reschedule, please contact us immediately.\n\nThank you for your cooperation.`,
+                        type: 'info',
+                        priority: 'normal',
+                        isRead: false,
+                        createdAt: serverTimestamp(),
+                        createdBy: 'system'
+                    });
+                }
+                
                 closeAssignmentModal();
-                showToast('Task started!', 'success');
+                showToast('Task started! User has been notified.', 'success', 4500);
             } catch (error) {
-                showToast('Failed to start task: ' + error.message, 'error');
+                showToast('Failed to start task: ' + error.message, 'error', 3500);
             }
         }
         
         async function completeAssignment(assignmentId) {
             try {
+                // Get assignment details first
                 const assignmentRef = doc(db, 'assignments', assignmentId);
+                const assignmentSnap = await getDoc(assignmentRef);
+                const assignment = assignmentSnap.data();
+                
                 await updateDoc(assignmentRef, {
                     status: 'completed',
                     completedAt: serverTimestamp()
                 });
+                
+                // Update the original service request status if it exists
+                if (assignment && assignment.serviceRequestId) {
+                    await updateDoc(doc(db, 'serviceRequests', assignment.serviceRequestId), {
+                        status: 'completed',
+                        completedAt: serverTimestamp()
+                    });
+                }
+                
+                // Send completion notification to user
+                if (assignment && assignment.userId) {
+                    const taskTypeLabels = {
+                        inspection: 'meter inspection',
+                        repair: 'repair service',
+                        installation: 'installation',
+                        maintenance: 'maintenance service'
+                    };
+                    const taskLabel = taskTypeLabels[assignment.taskType] || 'service';
+                    
+                    await addDoc(collection(db, 'notifications'), {
+                        recipientId: assignment.userId,
+                        title: 'Service Completed',
+                        message: `Your scheduled ${taskLabel} has been completed successfully by our lineman, ${currentUser.displayName || 'SmarTic technician'}.\n\nThank you for choosing SmarTic. If you have any questions or concerns about the service, please don't hesitate to contact us.`,
+                        type: 'info',
+                        priority: 'normal',
+                        isRead: false,
+                        createdAt: serverTimestamp(),
+                        createdBy: 'system'
+                    });
+                }
+                
                 closeAssignmentModal();
-                showToast('Task completed!', 'success');
+                showToast('Task completed! User has been notified.', 'success', 5500);
             } catch (error) {
-                showToast('Failed to complete task: ' + error.message, 'error');
+                showToast('Failed to complete task: ' + error.message, 'error', 3500);
             }
         }
         
@@ -1028,7 +1224,7 @@
                 const notifRef = doc(db, 'notifications', n.id);
                 await updateDoc(notifRef, { isRead: true });
             }
-            showToast('All notifications marked as read', 'success');
+            showToast('All notifications marked as read', 'success', 4500);
         }
         
         // User Menu
@@ -1063,9 +1259,9 @@
                     });
                     currentUser.avatarUrl = avatarUrl;
                     updateUI();
-                    showToast('Profile picture updated!', 'success');
+                    showToast('Profile picture updated!', 'success', 4000);
                 } catch (error) {
-                    showToast('Failed to update profile picture', 'error');
+                    showToast('Failed to update profile picture', 'error', 4000);
                 }
             };
             reader.readAsDataURL(file);
@@ -1091,7 +1287,34 @@
             window.location.href = '../index.html';
         }
         
-        // Utility Functions
+        // Greeting and DateTime
+        function getGreeting() {
+            const hour = new Date().getHours();
+            if (hour < 12) return 'Good morning';
+            if (hour < 17) return 'Good afternoon';
+            return 'Good evening';
+        }
+        
+        // Daily Tips
+        const dailyTips = [
+            "Stay safe! Always wear your protective gear when working on electrical equipment.",
+            "Double-check all connections before powering on any circuit.",
+            "Keep your tools organized - it saves time and prevents accidents.",
+            "Stay hydrated, especially when working outdoors in hot weather.",
+            "Always verify power is off before starting any repair work.",
+            "Document your work thoroughly - it helps with future maintenance.",
+            "Take breaks when needed - fatigue can lead to mistakes.",
+            "Communicate clearly with customers about the work being done.",
+            "Check weather conditions before heading out for outdoor assignments.",
+            "Your safety is the priority - never rush a job."
+        ];
+        
+        function showDailyTip() {
+            const tipIndex = new Date().getDate() % dailyTips.length;
+            document.getElementById('tipText').textContent = dailyTips[tipIndex];
+        }
+        showDailyTip();
+        
         function getTimeAgo(date) {
             if (!date) return 'Just now';
             const seconds = Math.floor((new Date() - date) / 1000);
@@ -1104,12 +1327,14 @@
             return days < 7 ? `${days}d ago` : date.toLocaleDateString();
         }
         
-        function showToast(message, type = 'info') {
+        function showToast(message, type = 'info', duration = 3000) {
             const toast = document.getElementById('toast');
-            toast.innerHTML = `<span class="material-icons icon-sm">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span> ${message}`;
+            const icons = { success: 'check_circle', error: 'error', info: 'info', warning: 'warning' };
+            toast.style.setProperty('--duration', (duration / 1000) + 's');
+            toast.innerHTML = `<span class="material-icons icon-sm">${icons[type] || 'info'}</span> ${message}<div class="toast-progress"></div>`;
             toast.className = 'toast ' + type;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => toast.classList.remove('show'), duration);
         }
         
         // Expose functions to global scope for onclick handlers
@@ -1121,6 +1346,7 @@
         window.switchTab = switchTab;
         window.filterAssignments = filterAssignments;
         window.openAssignmentDetail = openAssignmentDetail;
+        window.navigateToUser = navigateToUser;
         window.closeAssignmentModal = closeAssignmentModal;
         window.startAssignment = startAssignment;
         window.completeAssignment = completeAssignment;

@@ -3,36 +3,113 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    function isLineman() {
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'lineman';
+    }
+    
+    function isUser() {
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'user';
+    }
+    
+    function isOwnUser(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    // Users collection - RESTRICTED
     match /users/{userId} {
-      allow read, write: if true;
+      // Only authenticated users can read their own data
+      allow read: if isAuthenticated() && (isOwnUser(userId) || isAdmin());
+      
+      // Only admins can write user data
+      allow write: if isAdmin();
+      
+      // Prevent deletion of users
+      allow delete: if false;
     }
     
+    // Announcements collection - READ for all authenticated, WRITE for admin only
     match /announcements/{announcementId} {
-      allow read, write: if true;
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
     }
     
+    // Assignments collection - RESTRICTED by role
     match /assignments/{assignmentId} {
-      allow read, write: if true;
+      allow read: if isAuthenticated() && (isAdmin() || isLineman());
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
     }
     
+    // Notifications collection - READ own, WRITE admin only
     match /notifications/{notificationId} {
-      allow read, write: if true;
+      allow read: if isAuthenticated() && (isOwnUser(resource.data.userId) || isAdmin());
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
     }
     
+    // Settings collection - READ for all authenticated, WRITE for admin only
     match /settings/{settingId} {
-      allow read, write: if true;
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
     }
     
+    // Charges collection - RESTRICTED by role
+    match /charges/{chargeId} {
+      allow read: if isAuthenticated() && (isAdmin() || isLineman());
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    // Rate History collection - RESTRICTED by role
     match /rateHistory/{historyId} {
-      allow read, write: if true;
+      allow read: if isAuthenticated() && (isAdmin() || isLineman());
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
     }
     
+    // Reading Requests collection - RESTRICTED by role
     match /readingRequests/{requestId} {
-      allow read, write: if true;
+      allow read: if isAuthenticated() && (isAdmin() || isLineman());
+      allow create: if isLineman();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
     
+    // Consumption History collection - RESTRICTED by role
     match /consumptionHistory/{historyId} {
-      allow read, write: if true;
+      allow read: if isAuthenticated() && (isAdmin() || isLineman());
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    // Service Requests collection - RESTRICTED by role
+    match /serviceRequests/{requestId} {
+      allow read: if isAuthenticated() && (isAdmin() || isLineman());
+      allow create: if isAuthenticated();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    // Receipts collection - RESTRICTED by role
+    match /receipts/{receiptId} {
+      allow read: if isAuthenticated() && (isOwnUser(resource.data.userId) || isAdmin());
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    // Catch-all: deny all other access
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
